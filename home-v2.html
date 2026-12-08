@@ -21,13 +21,18 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:ital,wght@0,700;0,800;0,900;1,800&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
 
-  <!-- Preload Hero LCP Artwork -->
+  <!-- Preload Hero LCP Portraits -->
   <link
     rel="preload"
     as="image"
-    href="/images/characters/tiberius-command-center-hq.webp"
-    imagesrcset="/images/characters/tiberius-command-center-hq-1x.webp 960w, /images/characters/tiberius-command-center-hq.webp 1376w"
-    imagesizes="(max-width: 1280px) 100vw, 1152px"
+    href="/images/characters/alfred-chief-cobalt-1x.webp"
+    type="image/webp"
+    fetchpriority="high"
+  />
+  <link
+    rel="preload"
+    as="image"
+    href="/images/characters/captain-tiberius-gold-1x.webp"
     type="image/webp"
     fetchpriority="high"
   />
@@ -814,8 +819,178 @@
       .crew-card-shell[data-lit="true"],
       .vertical-pill[aria-selected="true"],
       .mode-switch-tab[aria-selected="true"],
-      .battlecard-filter-tab[aria-selected="true"] {
+      .battlecard-filter-tab[aria-selected="true"],
+      .hero-stage-tab[aria-selected="true"] {
         outline: 3px solid Highlight;
+      }
+    }
+
+    /* ========================================================================
+       HERO ANIMATED DISPLAY: ALFRED'S LIVE HANDOFF STAGE
+       Compositor-only opacity/transform, zero CLS grid stacking, WCAG 2.2.2 pause
+       ======================================================================== */
+    .hero-live-stage {
+      --stage-accent: #FFB800;
+      --stage-glow: rgba(255, 184, 0, 0.24);
+      position: relative;
+      background-color: #0B0F18;
+      border: 1.5px solid color-mix(in srgb, var(--stage-accent) 48%, #263044);
+      box-shadow:
+        0 28px 72px rgba(0, 0, 0, 0.62),
+        0 0 44px var(--stage-glow),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07);
+      transition: border-color 0.4s ease, box-shadow 0.4s ease;
+    }
+
+    .hero-stage-tablist {
+      display: flex;
+      flex-wrap: nowrap;
+      overflow-x: auto;
+      scrollbar-width: none;
+      gap: 0.5rem;
+    }
+
+    .hero-stage-tablist::-webkit-scrollbar {
+      display: none;
+    }
+
+    .hero-stage-tab {
+      position: relative;
+      flex: none;
+      overflow: hidden;
+      background-color: rgba(18, 22, 32, 0.88);
+      border: 1px solid #263044;
+      color: #CBD5E1;
+      transition: background-color 0.2s ease, border-color 0.2s ease, color 0.2s ease;
+    }
+
+    .hero-stage-tab:hover {
+      border-color: #64748B;
+      color: #F8FAFC;
+    }
+
+    .hero-stage-tab[aria-selected="true"] {
+      background-color: #182032;
+      border-color: var(--stage-accent);
+      color: #F8FAFC;
+    }
+
+    /* Non-color active underline shape + animated progress fill */
+    .hero-stage-tab-progress {
+      position: absolute;
+      inset: auto 0 0 0;
+      height: 3px;
+      background-color: var(--stage-accent);
+      transform-origin: left center;
+      transform: scaleX(0);
+      opacity: 0;
+    }
+
+    .hero-stage-tab[aria-selected="true"] .hero-stage-tab-progress {
+      opacity: 1;
+      transform: scaleX(1);
+    }
+
+    @keyframes heroTabProgressFill {
+      from { transform: scaleX(0); }
+      to   { transform: scaleX(1); }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-live-stage[data-playing="true"] .hero-stage-tab[aria-selected="true"] .hero-stage-tab-progress {
+        animation: heroTabProgressFill 5.4s linear forwards;
+      }
+    }
+
+    /* Zero-CLS Stacked Grid Cells for Scenes & Portraits */
+    .hero-stack-grid {
+      display: grid;
+    }
+
+    .hero-stack-item {
+      grid-area: 1 / 1;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.36s cubic-bezier(0.16, 1, 0.3, 1), transform 0.36s cubic-bezier(0.16, 1, 0.3, 1);
+    }
+
+    .hero-stack-item[data-active="true"] {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-stack-item {
+        transform: translateY(6px);
+      }
+      .hero-stack-item[data-active="true"] {
+        transform: translateY(0);
+      }
+      .hero-stack-portrait {
+        transform: scale(1.025);
+      }
+      .hero-stack-portrait[data-active="true"] {
+        transform: scale(1);
+      }
+    }
+
+    /* Staggered 3-Step Story Cascade Inside Active Scene */
+    .hero-step-card {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    @keyframes heroStepReveal {
+      from {
+        opacity: 0.18;
+        transform: translateY(7px);
+      }
+      to {
+        opacity: 1;
+        transform: translateY(0);
+      }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-stack-item[data-active="true"] .hero-step-1 {
+        animation: heroStepReveal 0.36s cubic-bezier(0.16, 1, 0.3, 1) 0.02s both;
+      }
+      .hero-stack-item[data-active="true"] .hero-step-2 {
+        animation: heroStepReveal 0.4s cubic-bezier(0.16, 1, 0.3, 1) 0.18s both;
+      }
+      .hero-stack-item[data-active="true"] .hero-step-3 {
+        animation: heroStepReveal 0.44s cubic-bezier(0.16, 1, 0.3, 1) 0.36s both;
+      }
+    }
+
+    /* Animated Handoff Conduit Pulse From Alfred to Active Superhero */
+    .handoff-beam-track {
+      position: relative;
+      height: 3px;
+      border-radius: 999px;
+      background: linear-gradient(90deg, rgba(0, 119, 255, 0.45), rgba(255, 255, 255, 0.14), var(--stage-accent));
+      overflow: hidden;
+    }
+
+    .handoff-beam-spark {
+      position: absolute;
+      inset: 0 auto 0 0;
+      width: 38%;
+      border-radius: 999px;
+      background: linear-gradient(90deg, transparent, #60A5FA, var(--stage-accent), #FFFFFF);
+      transform: translateX(-110%);
+    }
+
+    @keyframes handoffBeamTravel {
+      0%   { transform: translateX(-110%); opacity: 0; }
+      15%  { opacity: 1; }
+      85%  { opacity: 1; }
+      100% { transform: translateX(280%); opacity: 0; }
+    }
+
+    @media (prefers-reduced-motion: no-preference) {
+      .hero-live-stage[data-playing="true"] .handoff-beam-spark {
+        animation: handoffBeamTravel 2.2s cubic-bezier(0.22, 1, 0.36, 1) infinite;
       }
     }
   </style>
@@ -919,23 +1094,429 @@
           </div>
         </div>
 
-        <!-- Clean, Full-Color Superhero Team Artwork (No technical status bars or explanatory captions) -->
-        <div class="rounded-3xl overflow-hidden border border-gold/30 shadow-2xl bg-obsidian">
-          <picture>
-            <source
-              srcset="/images/characters/tiberius-command-center-hq-1x.webp 960w, /images/characters/tiberius-command-center-hq.webp 1376w"
-              sizes="(max-width: 1280px) 100vw, 1152px"
-              type="image/webp"
-            />
-            <img
-              src="/images/characters/tiberius-command-center-hq.jpg"
-              alt="Alfred at the center of headquarters alongside Captain Tiberius, Vesper, Don Bigfoot, and Siren"
-              width="1376"
-              height="768"
-              fetchpriority="high"
-              class="w-full h-auto aspect-video object-cover block"
-            />
-          </picture>
+        <!-- ==================================================================
+             HERO ANIMATED DISPLAY: ALFRED'S LIVE HANDOFF STAGE
+             Self-running, silent visual proof of Alfred + Superheroes at work
+             ================================================================== -->
+        <div
+          id="heroLiveStage"
+          data-playing="true"
+          class="hero-live-stage rounded-3xl overflow-hidden"
+        >
+          <!-- Subtle Atmospheric Skyline Backdrop -->
+          <img
+            src="/images/characters/tiberius-command-center-hq-1x.webp"
+            alt=""
+            aria-hidden="true"
+            width="960"
+            height="536"
+            class="absolute inset-0 w-full h-full object-cover opacity-[0.14] blur-[2px] pointer-events-none select-none"
+          />
+          <div
+            aria-hidden="true"
+            class="absolute inset-0 pointer-events-none"
+            style="background: radial-gradient(circle at 18% 50%, rgba(0,119,255,0.16), transparent 48%), linear-gradient(180deg, rgba(10,12,16,0.72) 0%, rgba(10,12,16,0.92) 100%);"
+          ></div>
+
+          <!-- Top Task Selector Strip + Keyboard Pause/Play Button -->
+          <div class="relative z-10 px-4 sm:px-6 py-3.5 border-b border-white/10 bg-obsidian/75 backdrop-blur-sm flex items-center justify-between gap-3">
+            <div
+              id="heroStageTablist"
+              role="tablist"
+              aria-label="Watch each superhero handle an everyday business task"
+              class="hero-stage-tablist flex-1 min-w-0"
+            >
+              <button
+                type="button"
+                role="tab"
+                id="hero-tab-0"
+                aria-selected="true"
+                tabindex="0"
+                data-hero-beat="0"
+                class="hero-stage-tab tap-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center gap-2"
+              >
+                <span class="w-2 h-2 rounded-full bg-gold shrink-0" aria-hidden="true"></span>
+                <span>Open Estimates</span>
+                <span class="hero-stage-tab-progress" aria-hidden="true"></span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                id="hero-tab-1"
+                aria-selected="false"
+                tabindex="-1"
+                data-hero-beat="1"
+                class="hero-stage-tab tap-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center gap-2"
+              >
+                <span class="w-2 h-2 rounded-full bg-emeraldPop shrink-0" aria-hidden="true"></span>
+                <span>Overdue Invoices</span>
+                <span class="hero-stage-tab-progress" aria-hidden="true"></span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                id="hero-tab-2"
+                aria-selected="false"
+                tabindex="-1"
+                data-hero-beat="2"
+                class="hero-stage-tab tap-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center gap-2"
+              >
+                <span class="w-2 h-2 rounded-full bg-crimson shrink-0" aria-hidden="true"></span>
+                <span>Missed Phone Calls</span>
+                <span class="hero-stage-tab-progress" aria-hidden="true"></span>
+              </button>
+
+              <button
+                type="button"
+                role="tab"
+                id="hero-tab-3"
+                aria-selected="false"
+                tabindex="-1"
+                data-hero-beat="3"
+                class="hero-stage-tab tap-target px-3.5 py-2 rounded-xl text-xs sm:text-sm font-display font-bold flex items-center gap-2"
+              >
+                <span class="w-2 h-2 rounded-full bg-violetPop shrink-0" aria-hidden="true"></span>
+                <span>5-Star Reviews</span>
+                <span class="hero-stage-tab-progress" aria-hidden="true"></span>
+              </button>
+            </div>
+
+            <button
+              type="button"
+              id="heroStagePlayToggleBtn"
+              aria-label="Pause superhero task animation"
+              class="tap-target px-3.5 py-2 rounded-xl bg-carbon hover:bg-carbonElevated border border-carbonBorder text-slateBody hover:text-inkLight font-display font-bold text-xs shrink-0 transition"
+            >
+              Pause
+            </button>
+          </div>
+
+          <!-- 3-Column Live Handoff Stage (Compact on Mobile, Widescreen on Desktop) -->
+          <div class="relative z-10 p-4 sm:p-6 lg:p-7 grid grid-cols-1 lg:grid-cols-12 gap-5 lg:gap-6 items-stretch">
+
+            <!-- LEFT (3 COLS ON DESKTOP): ALFRED RUNNING POINT -->
+            <div class="lg:col-span-3 rounded-2xl bg-[#0C1220]/95 border border-cobaltPop/45 p-3.5 sm:p-4 flex flex-row lg:flex-col items-center lg:items-stretch justify-between gap-3.5 shadow-[0_0_28px_rgba(0,119,255,0.16)]">
+              <div class="relative w-20 h-20 sm:w-24 sm:h-24 lg:w-full lg:h-auto lg:aspect-[4/4] rounded-2xl overflow-hidden bg-obsidian border border-cobaltPop/40 shrink-0">
+                <picture>
+                  <source
+                    srcset="/images/characters/alfred-chief-cobalt-1x.webp 538w, /images/characters/alfred-chief-cobalt.webp 896w"
+                    sizes="(max-width: 1024px) 96px, 260px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/characters/alfred-chief-cobalt.jpg"
+                    alt="Alfred, your right-hand man coordinating the team"
+                    width="896"
+                    height="1200"
+                    fetchpriority="high"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                </picture>
+              </div>
+
+              <div class="flex-1 lg:flex-none space-y-1.5 min-w-0">
+                <div class="flex items-center gap-2">
+                  <span class="w-2 h-2 rounded-full bg-sky-400 live-pulse-dot shrink-0" aria-hidden="true"></span>
+                  <span class="text-[11px] font-display font-extrabold uppercase tracking-wider text-sky-400 truncate">
+                    Your Single Point of Contact
+                  </span>
+                </div>
+                <p class="font-condensed text-2xl sm:text-3xl text-inkLight tracking-wide leading-none">
+                  ALFRED
+                </p>
+                <p class="text-xs text-slateBody leading-snug">
+                  Watches over your follow-up and puts the right superhero to work.
+                </p>
+              </div>
+            </div>
+
+            <!-- CENTER (5 COLS ON DESKTOP): LIVE HANDOFF BEAM + 3-STEP TRANSFORMATION -->
+            <div class="lg:col-span-5 flex flex-col justify-between gap-3.5">
+              <!-- Animated Conduit Bar -->
+              <div class="px-3.5 py-2.5 rounded-2xl bg-obsidian/90 border border-carbonBorder flex items-center gap-3">
+                <span class="text-xs font-display font-bold text-sky-400 shrink-0">Alfred</span>
+                <div class="handoff-beam-track flex-1" aria-hidden="true">
+                  <span class="handoff-beam-spark"></span>
+                </div>
+                <span id="heroActiveHeroPill" class="text-xs font-display font-extrabold text-gold shrink-0">
+                  Captain Tiberius
+                </span>
+              </div>
+
+              <!-- Stacked Zero-CLS Story Scenes -->
+              <div class="hero-stack-grid flex-1">
+                <!-- SCENE 0: CAPTAIN TIBERIUS (OPEN ESTIMATES) -->
+                <div
+                  role="tabpanel"
+                  id="hero-scene-0"
+                  aria-labelledby="hero-tab-0"
+                  data-hero-scene="0"
+                  data-active="true"
+                  class="hero-stack-item flex flex-col justify-between gap-3"
+                >
+                  <div class="hero-step-card hero-step-1 rounded-2xl bg-carbon/95 border border-carbonBorder border-l-4 border-l-rose-500 p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-rose-300">
+                      While you're busy on another job
+                    </span>
+                    <p class="text-sm sm:text-base font-display font-bold text-inkLight mt-0.5">
+                      A $6,400 fence estimate has been sitting quiet since Tuesday.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-2 rounded-2xl bg-carbonElevated/95 border border-gold/45 border-l-4 border-l-gold p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-gold">
+                      Captain Tiberius steps in
+                    </span>
+                    <p class="text-xs sm:text-sm text-slateWarm mt-0.5 leading-relaxed">
+                      Checks back in politely under your business name so a good quote doesn't quietly go cold.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-3 rounded-2xl bg-[#0D1829] border border-cobaltPop/45 p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-display font-bold text-sky-300">
+                      <span>Text from Alfred on your phone</span>
+                      <span class="text-emeraldPop">Customer Replied</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-inkLight mt-1 leading-relaxed">
+                      "Jamie replied on the $6,400 estimate: 'We want to move forward! Does that price include hauling the old fence?' Ready for your answer."
+                    </p>
+                  </div>
+                </div>
+
+                <!-- SCENE 1: DON BIGFOOT (OVERDUE INVOICES) -->
+                <div
+                  role="tabpanel"
+                  id="hero-scene-1"
+                  aria-labelledby="hero-tab-1"
+                  data-hero-scene="1"
+                  data-active="false"
+                  inert
+                  class="hero-stack-item flex flex-col justify-between gap-3"
+                >
+                  <div class="hero-step-card hero-step-1 rounded-2xl bg-carbon/95 border border-carbonBorder border-l-4 border-l-rose-500 p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-rose-300">
+                      While you're having dinner with your family
+                    </span>
+                    <p class="text-sm sm:text-base font-display font-bold text-inkLight mt-0.5">
+                      Three finished jobs from last month are now 30+ days unpaid ($8,400 total).
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-2 rounded-2xl bg-carbonElevated/95 border border-emeraldPop/45 border-l-4 border-l-emeraldPop p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-emeraldPop">
+                      Don Bigfoot steps in
+                    </span>
+                    <p class="text-xs sm:text-sm text-slateWarm mt-0.5 leading-relaxed">
+                      Spots the overdue invoices in QuickBooks and lines up courteous payment reminders so you skip awkward evening calls.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-3 rounded-2xl bg-[#0D1829] border border-cobaltPop/45 p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-display font-bold text-sky-300">
+                      <span>7:30 a.m. text from Alfred</span>
+                      <span class="text-emeraldPop">Reminders Ready</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-inkLight mt-1 leading-relaxed">
+                      "Good morning. Don Bigfoot lined up 3 polite past-due reminders ($8,400 total). Reply OK to send them, or let your routine rule handle them."
+                    </p>
+                  </div>
+                </div>
+
+                <!-- SCENE 2: VESPER (MISSED PHONE CALLS) -->
+                <div
+                  role="tabpanel"
+                  id="hero-scene-2"
+                  aria-labelledby="hero-tab-2"
+                  data-hero-scene="2"
+                  data-active="false"
+                  inert
+                  class="hero-stack-item flex flex-col justify-between gap-3"
+                >
+                  <div class="hero-step-card hero-step-1 rounded-2xl bg-carbon/95 border border-carbonBorder border-l-4 border-l-rose-500 p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-rose-300">
+                      While your hands are full with a customer
+                    </span>
+                    <p class="text-sm sm:text-base font-display font-bold text-inkLight mt-0.5">
+                      A new prospect calls at 2:15 p.m. and would normally hit voicemail.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-2 rounded-2xl bg-carbonElevated/95 border border-crimson/50 border-l-4 border-l-crimson p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-rose-300">
+                      Vesper steps in (Full Crew + Vesper 24/7)
+                    </span>
+                    <p class="text-xs sm:text-sm text-slateWarm mt-0.5 leading-relaxed">
+                      Answers missed calls and texts back in seconds, gathers the caller's issue and ZIP code, and never guesses blind prices.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-3 rounded-2xl bg-[#0D1829] border border-cobaltPop/45 p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-display font-bold text-sky-300">
+                      <span>Text from Alfred on your phone</span>
+                      <span class="text-emeraldPop">Caller Saved</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-inkLight mt-1 leading-relaxed">
+                      "New missed caller captured in ZIP 78130: AC blowing warm air, looking for tomorrow's availability. Summary ready for your callback."
+                    </p>
+                  </div>
+                </div>
+
+                <!-- SCENE 3: SIREN (5-STAR REVIEWS & LOCAL WATCH) -->
+                <div
+                  role="tabpanel"
+                  id="hero-scene-3"
+                  aria-labelledby="hero-tab-3"
+                  data-hero-scene="3"
+                  data-active="false"
+                  inert
+                  class="hero-stack-item flex flex-col justify-between gap-3"
+                >
+                  <div class="hero-step-card hero-step-1 rounded-2xl bg-carbon/95 border border-carbonBorder border-l-4 border-l-rose-500 p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-rose-300">
+                      After you wrap up a great job
+                    </span>
+                    <p class="text-sm sm:text-base font-display font-bold text-inkLight mt-0.5">
+                      Happy customers shake your hand, get busy, and forget to leave a Google review.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-2 rounded-2xl bg-carbonElevated/95 border border-violetPop/50 border-l-4 border-l-violetPop p-3.5 sm:p-4">
+                    <span class="block text-[11px] font-display font-bold uppercase tracking-wider text-violetPop">
+                      Siren steps in
+                    </span>
+                    <p class="text-xs sm:text-sm text-slateWarm mt-0.5 leading-relaxed">
+                      Sends a warm, well-timed review link while they're still smiling and keeps a weekly eye on your local competitors' public ads.
+                    </p>
+                  </div>
+
+                  <div class="hero-step-card hero-step-3 rounded-2xl bg-[#0D1829] border border-cobaltPop/45 p-3.5 sm:p-4">
+                    <div class="flex items-center justify-between gap-2 text-[11px] font-display font-bold text-sky-300">
+                      <span>Text from Alfred on your phone</span>
+                      <span class="text-emeraldPop">Reviews Sent</span>
+                    </div>
+                    <p class="text-xs sm:text-sm text-inkLight mt-1 leading-relaxed">
+                      "Siren invited 2 finished customers to share an honest Google review today and flagged a local competitor's new seasonal promotion."
+                    </p>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- RIGHT (4 COLS ON DESKTOP): ACTIVE SUPERHERO PORTRAIT AT WORK -->
+            <div class="lg:col-span-4 hero-stack-grid rounded-2xl overflow-hidden border border-white/15 bg-obsidian aspect-[16/11] sm:aspect-[16/9] lg:aspect-auto lg:min-h-[370px] relative shadow-2xl">
+              <!-- Portrait 0: Captain Tiberius -->
+              <div data-hero-portrait="0" data-active="true" class="hero-stack-item hero-stack-portrait relative w-full h-full">
+                <picture>
+                  <source
+                    srcset="/images/characters/captain-tiberius-gold-1x.webp 538w, /images/characters/captain-tiberius-gold.webp 896w"
+                    sizes="(max-width: 1024px) 100vw, 380px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/characters/captain-tiberius-gold.jpg"
+                    alt="Captain Tiberius following up on open estimates"
+                    width="896"
+                    height="1200"
+                    fetchpriority="high"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                </picture>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent flex items-end justify-between gap-2">
+                  <div>
+                    <p class="font-condensed text-2xl sm:text-3xl text-inkLight leading-none">CAPTAIN TIBERIUS</p>
+                    <p class="text-xs font-display font-bold text-gold mt-0.5">Open Estimate Follow-Up</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian/90 border border-gold/45 text-[11px] font-display font-bold text-gold shrink-0">
+                    All Plans
+                  </span>
+                </div>
+              </div>
+
+              <!-- Portrait 1: Don Bigfoot -->
+              <div data-hero-portrait="1" data-active="false" class="hero-stack-item hero-stack-portrait relative w-full h-full">
+                <picture>
+                  <source
+                    srcset="/images/characters/don-bigfoot-pinstripe-1x.webp 538w, /images/characters/don-bigfoot-pinstripe.webp 896w"
+                    sizes="(max-width: 1024px) 100vw, 380px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/characters/don-bigfoot-pinstripe.jpg"
+                    alt="Don Bigfoot following up politely on overdue invoices"
+                    width="896"
+                    height="1200"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                </picture>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent flex items-end justify-between gap-2">
+                  <div>
+                    <p class="font-condensed text-2xl sm:text-3xl text-inkLight leading-none">DON BIGFOOT</p>
+                    <p class="text-xs font-display font-bold text-emeraldPop mt-0.5">Polite Overdue Invoice Reminders</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian/90 border border-emeraldPop/45 text-[11px] font-display font-bold text-emeraldPop shrink-0">
+                    All Plans
+                  </span>
+                </div>
+              </div>
+
+              <!-- Portrait 2: Vesper -->
+              <div data-hero-portrait="2" data-active="false" class="hero-stack-item hero-stack-portrait relative w-full h-full">
+                <picture>
+                  <source
+                    srcset="/images/characters/vesper-voice-crimson-1x.webp 538w, /images/characters/vesper-voice-crimson.webp 896w"
+                    sizes="(max-width: 1024px) 100vw, 380px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/characters/vesper-voice-crimson.jpg"
+                    alt="Vesper answering missed calls around the clock"
+                    width="896"
+                    height="1200"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                </picture>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent flex items-end justify-between gap-2">
+                  <div>
+                    <p class="font-condensed text-2xl sm:text-3xl text-inkLight leading-none">VESPER</p>
+                    <p class="text-xs font-display font-bold text-rose-300 mt-0.5">24/7 Missed-Call Answering</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-crimson/20 border border-crimson/55 text-[11px] font-display font-bold text-rose-200 shrink-0">
+                    Full Crew Plan
+                  </span>
+                </div>
+              </div>
+
+              <!-- Portrait 3: Siren -->
+              <div data-hero-portrait="3" data-active="false" class="hero-stack-item hero-stack-portrait relative w-full h-full">
+                <picture>
+                  <source
+                    srcset="/images/characters/siren-recon-ultraviolet-1x.webp 538w, /images/characters/siren-recon-ultraviolet.webp 896w"
+                    sizes="(max-width: 1024px) 100vw, 380px"
+                    type="image/webp"
+                  />
+                  <img
+                    src="/images/characters/siren-recon-ultraviolet.jpg"
+                    alt="Siren inviting happy customers to leave Google reviews"
+                    width="896"
+                    height="1200"
+                    class="w-full h-full object-cover object-top block"
+                  />
+                </picture>
+                <div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-obsidian via-obsidian/85 to-transparent flex items-end justify-between gap-2">
+                  <div>
+                    <p class="font-condensed text-2xl sm:text-3xl text-inkLight leading-none">SIREN</p>
+                    <p class="text-xs font-display font-bold text-violetPop mt-0.5">Google Reviews &amp; Competitor Watch</p>
+                  </div>
+                  <span class="px-2.5 py-1 rounded-lg bg-obsidian/90 border border-violetPop/45 text-[11px] font-display font-bold text-violetPop shrink-0">
+                    All Plans
+                  </span>
+                </div>
+              </div>
+            </div>
+
+          </div>
         </div>
 
       </div>
@@ -4260,6 +4841,161 @@
           vesperLiveSmsPreviewText.textContent = previewMsg;
           vesperLiveSmsResult.classList.remove('hidden');
           announcePolite(`Vesper live demo text sent in ${elapsedSec} seconds.`);
+        });
+      }
+
+      // ======================================================================
+      // 6. HERO ANIMATED DISPLAY: ALFRED'S LIVE HANDOFF STAGE CONTROLLER
+      // ======================================================================
+      const heroLiveStage = document.getElementById('heroLiveStage');
+      const heroStageTablist = document.getElementById('heroStageTablist');
+      const heroStagePlayToggleBtn = document.getElementById('heroStagePlayToggleBtn');
+      const heroActiveHeroPill = document.getElementById('heroActiveHeroPill');
+      const heroBeatTabs = Array.from(document.querySelectorAll('[data-hero-beat]'));
+      const heroBeatScenes = Array.from(document.querySelectorAll('[data-hero-scene]'));
+      const heroBeatPortraits = Array.from(document.querySelectorAll('[data-hero-portrait]'));
+
+      const heroBeatsMeta = [
+        { name: 'Captain Tiberius', accent: '#FFB800', glow: 'rgba(255, 184, 0, 0.24)', pillClass: 'text-xs font-display font-extrabold text-gold shrink-0' },
+        { name: 'Don Bigfoot', accent: '#00FF66', glow: 'rgba(0, 255, 102, 0.20)', pillClass: 'text-xs font-display font-extrabold text-emeraldPop shrink-0' },
+        { name: 'Vesper', accent: '#FF1744', glow: 'rgba(255, 23, 68, 0.24)', pillClass: 'text-xs font-display font-extrabold text-rose-300 shrink-0' },
+        { name: 'Siren', accent: '#A855F7', glow: 'rgba(168, 85, 247, 0.24)', pillClass: 'text-xs font-display font-extrabold text-violetPop shrink-0' }
+      ];
+
+      let activeHeroBeat = 0;
+      let heroUserPaused = prefersReducedMotion;
+      let heroHoverPaused = false;
+      let heroTimerId = null;
+
+      function syncHeroPlayAttr() {
+        if (!heroLiveStage) return;
+        const effectivelyPlaying = !heroUserPaused && !heroHoverPaused;
+        heroLiveStage.setAttribute('data-playing', effectivelyPlaying ? 'true' : 'false');
+        if (heroStagePlayToggleBtn) {
+          heroStagePlayToggleBtn.textContent = heroUserPaused ? 'Play' : 'Pause';
+          heroStagePlayToggleBtn.setAttribute(
+            'aria-label',
+            heroUserPaused ? 'Play superhero task animation' : 'Pause superhero task animation'
+          );
+        }
+      }
+
+      function setHeroBeat(nextIdx, userInitiated = false) {
+        if (!heroLiveStage) return;
+        activeHeroBeat = (nextIdx + heroBeatsMeta.length) % heroBeatsMeta.length;
+        const meta = heroBeatsMeta[activeHeroBeat];
+
+        heroLiveStage.style.setProperty('--stage-accent', meta.accent);
+        heroLiveStage.style.setProperty('--stage-glow', meta.glow);
+        if (heroActiveHeroPill) {
+          heroActiveHeroPill.textContent = meta.name;
+          heroActiveHeroPill.className = meta.pillClass;
+        }
+
+        heroBeatTabs.forEach((tab, idx) => {
+          const isSel = idx === activeHeroBeat;
+          tab.setAttribute('aria-selected', isSel ? 'true' : 'false');
+          tab.setAttribute('tabindex', isSel ? '0' : '-1');
+          // Restart CSS progress bar animation cleanly on beat switch
+          const bar = tab.querySelector('.hero-stage-tab-progress');
+          if (bar && isSel) {
+            bar.style.animation = 'none';
+            void bar.offsetWidth;
+            bar.style.animation = '';
+          }
+          if (isSel && userInitiated && heroStageTablist) {
+            // Scroll only inside horizontal tablist if overflowing on narrow phones, never scroll page
+            const listRect = heroStageTablist.getBoundingClientRect();
+            const tabRect = tab.getBoundingClientRect();
+            if (tabRect.left < listRect.left || tabRect.right > listRect.right) {
+              heroStageTablist.scrollTo({
+                left: tab.offsetLeft - heroStageTablist.offsetLeft - 12,
+                behavior: prefersReducedMotion ? 'auto' : 'smooth'
+              });
+            }
+          }
+        });
+
+        heroBeatScenes.forEach((scene, idx) => {
+          const isSel = idx === activeHeroBeat;
+          scene.setAttribute('data-active', isSel ? 'true' : 'false');
+          scene.toggleAttribute('inert', !isSel);
+        });
+
+        heroBeatPortraits.forEach((p, idx) => {
+          p.setAttribute('data-active', idx === activeHeroBeat ? 'true' : 'false');
+        });
+
+        if (userInitiated) {
+          announcePolite(`Showing ${meta.name} in action.`);
+        }
+      }
+
+      function scheduleNextHeroBeat() {
+        if (heroTimerId) clearTimeout(heroTimerId);
+        if (heroUserPaused || heroHoverPaused) return;
+        heroTimerId = setTimeout(() => {
+          setHeroBeat(activeHeroBeat + 1, false);
+          scheduleNextHeroBeat();
+        }, 5400);
+      }
+
+      if (heroLiveStage) {
+        syncHeroPlayAttr();
+        scheduleNextHeroBeat();
+
+        heroBeatTabs.forEach((tab, idx) => {
+          tab.addEventListener('click', () => {
+            setHeroBeat(idx, true);
+            scheduleNextHeroBeat();
+          });
+        });
+
+        wireTablistKeyboard(heroStageTablist, (tabEl) => {
+          const idx = parseInt(tabEl.getAttribute('data-hero-beat') || '0', 10);
+          setHeroBeat(idx, true);
+          scheduleNextHeroBeat();
+        });
+
+        if (heroStagePlayToggleBtn) {
+          heroStagePlayToggleBtn.addEventListener('click', () => {
+            heroUserPaused = !heroUserPaused;
+            syncHeroPlayAttr();
+            if (heroUserPaused) {
+              if (heroTimerId) clearTimeout(heroTimerId);
+              announcePolite('Paused superhero task animation.');
+            } else {
+              setHeroBeat(activeHeroBeat, false);
+              scheduleNextHeroBeat();
+              announcePolite('Resumed superhero task animation.');
+            }
+          });
+        }
+
+        heroLiveStage.addEventListener('pointerenter', () => {
+          heroHoverPaused = true;
+          syncHeroPlayAttr();
+          if (heroTimerId) clearTimeout(heroTimerId);
+        });
+
+        heroLiveStage.addEventListener('pointerleave', () => {
+          heroHoverPaused = false;
+          syncHeroPlayAttr();
+          scheduleNextHeroBeat();
+        });
+
+        heroLiveStage.addEventListener('focusin', () => {
+          heroHoverPaused = true;
+          syncHeroPlayAttr();
+          if (heroTimerId) clearTimeout(heroTimerId);
+        });
+
+        heroLiveStage.addEventListener('focusout', (e) => {
+          if (!heroLiveStage.contains(e.relatedTarget)) {
+            heroHoverPaused = false;
+            syncHeroPlayAttr();
+            scheduleNextHeroBeat();
+          }
         });
       }
     })();
