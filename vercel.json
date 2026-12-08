@@ -5,7 +5,30 @@
       "maxDuration": 90
     }
   },
+  "headers": [
+    {
+      "source": "/home-v2(.*)",
+      "headers": [
+        {
+          "key": "X-Robots-Tag",
+          "value": "noindex, nofollow, noarchive"
+        }
+      ]
+    }
+  ],
   "rewrites": [
+    {
+      "source": "/home-v2",
+      "destination": "/home-v2.html"
+    },
+    {
+      "source": "/home-v2/",
+      "destination": "/home-v2.html"
+    },
+    {
+      "source": "/home-v2.html",
+      "destination": "/home-v2.html"
+    },
     {
       "source": "/contractors",
       "destination": "/contractors/index.html"

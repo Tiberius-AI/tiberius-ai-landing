@@ -94,6 +94,8 @@ const server = http.createServer((req, res) => {
   let targetRel;
   if (cleanRoute === '/') {
     targetRel = 'index.html';
+  } else if (cleanRoute === '/home-v2' || cleanRoute === '/home-v2.html') {
+    targetRel = 'home-v2.html';
   } else if (cleanRoute === '/contractors') {
     targetRel = path.join('contractors', 'index.html');
   } else if (cleanRoute === '/smartsites' || cleanRoute === '/nb' || cleanRoute === '/tx') {
@@ -126,7 +128,11 @@ const server = http.createServer((req, res) => {
   }
 
   const ext = path.extname(fullPath).toLowerCase();
-  res.writeHead(200, { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' });
+  const headers = { 'Content-Type': MIME_TYPES[ext] || 'application/octet-stream' };
+  if (path.basename(fullPath) === 'home-v2.html') {
+    headers['X-Robots-Tag'] = 'noindex, nofollow, noarchive';
+  }
+  res.writeHead(200, headers);
   res.end(fs.readFileSync(fullPath));
 });
 
