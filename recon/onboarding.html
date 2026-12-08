@@ -60,7 +60,7 @@
       <div class="g3-dim"></div>
     </div>
     <div class="max-w-[1280px] mx-auto px-2 sm:px-6 lg:px-8 py-2.5 md:py-0 md:h-24 flex flex-col md:flex-row items-center justify-center md:justify-between gap-3 md:gap-4">
-      <a href="/recon" class="brand-logo focus:outline-none" aria-label="Tiberius Recon Home">
+      <a id="onb-brand-logo-link" href="/recon" class="brand-logo focus:outline-none" aria-label="Tiberius Home">
         <img
           src="/recon/images/logo4.png?v=white"
           onerror="this.onerror=null;this.src='images/logo4.png?v=white';"
@@ -70,13 +70,14 @@
       </a>
 
       <div class="hidden md:flex items-center gap-4 text-xs font-mono-telemetry">
-        <span class="px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
+        <span id="onb-top-status-pill" class="px-3 py-1.5 rounded-md bg-emerald-500/15 border border-emerald-400/40 text-emerald-300 font-bold">
           ✓ 7-DAY FREE TRIAL CONFIRMED ($0 TODAY) • STEP 1 OF 1: ONBOARDING &amp; FULL ACCESS UNLOCK
         </span>
       </div>
 
       <div class="flex items-center gap-2.5">
         <a
+          id="onb-top-login-link"
           href="/recon/login"
           class="btn-outline-slate px-4 py-2 rounded-lg text-xs font-bold inline-flex items-center gap-1.5"
         >
@@ -100,14 +101,14 @@
 
         <div class="max-w-3xl">
           <div class="mb-2.5">
-            <span class="editorial-kicker font-mono-telemetry text-xs font-bold uppercase tracking-widest text-emerald-300">
+            <span id="onb-hero-kicker" class="editorial-kicker font-mono-telemetry text-xs font-bold uppercase tracking-widest text-emerald-300">
               01 // WELCOME TO TIBERIUS RECON™ • 7-DAY FREE TRIAL &amp; ACCOUNT ONBOARDING
             </span>
           </div>
-          <h1 class="font-display font-extrabold text-2xl sm:text-4xl text-white tracking-tight">
+          <h1 id="onb-hero-title" class="font-display font-extrabold text-2xl sm:text-4xl text-white tracking-tight">
             Configure Your Territory, Calibrate Your Scout &amp; Get Your Login Credentials.
           </h1>
-          <p class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
+          <p id="onb-hero-desc" class="text-sm sm:text-base text-slate-300 mt-2.5 leading-relaxed">
             Complete the 3-minute setup below once. Your Tiberius Recon account unlocks your full daily territory queue for your 7-day free trial ($0.00 charged today • cancel anytime before Day 8), scans your website to build your <strong class="text-white">Shop Knowledge Base</strong>, and issues your login credentials via email and SMS.
           </p>
         </div>
@@ -116,15 +117,15 @@
         <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mt-6 pt-6 border-t border-slate-700/80">
           <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700">
             <div class="font-mono-telemetry text-[11px] text-amber-300 font-bold">STEP 01 • ACCOUNT</div>
-            <div class="text-sm font-bold text-white mt-0.5">Company &amp; Login Password</div>
+            <div id="onb-strip-step1-title" class="text-sm font-bold text-white mt-0.5">Company &amp; Login Password</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700">
-            <div class="font-mono-telemetry text-[11px] text-blue-300 font-bold">STEP 02 • TERRITORY</div>
-            <div class="text-sm font-bold text-white mt-0.5">Trade, Zip Lock &amp; Job Size</div>
+            <div id="onb-strip-step2-kicker" class="font-mono-telemetry text-[11px] text-blue-300 font-bold">STEP 02 • TERRITORY</div>
+            <div id="onb-strip-step2-title" class="text-sm font-bold text-white mt-0.5">Trade, Zip Lock &amp; Job Size</div>
           </div>
           <div class="p-3.5 rounded-xl bg-slate-800/90 border border-slate-700">
             <div class="font-mono-telemetry text-[11px] text-emerald-400 font-bold">STEP 03 • SHOP DOSSIER</div>
-            <div class="text-sm font-bold text-white mt-0.5">Website Scan &amp; AI Voice</div>
+            <div id="onb-strip-step3-title" class="text-sm font-bold text-white mt-0.5">Website Scan &amp; AI Voice</div>
           </div>
         </div>
       </section>
@@ -138,7 +139,7 @@
       >
         <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 pb-5 border-b border-slate-700">
           <div>
-            <span class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 font-mono-telemetry text-xs text-emerald-300 font-bold">
+            <span id="onb-success-badge" class="px-2.5 py-1 rounded-md bg-emerald-500/20 border border-emerald-400/40 font-mono-telemetry text-xs text-emerald-300 font-bold">
               ✓ TERRITORY LOCKED &amp; ACCOUNT ACTIVATED
             </span>
             <h2 id="success-company-headline" class="font-display font-extrabold text-2xl sm:text-3xl text-white mt-2">
@@ -159,56 +160,56 @@
 
         <!-- Credentials Box -->
         <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
-          <div class="p-4 rounded-xl bg-slate-800/95 border border-slate-700 space-y-2.5">
+          <div class="p-4 rounded-xl bg-slate-800/95 border border-slate-700 space-y-2.5 min-w-0">
             <div class="font-mono-telemetry text-xs text-amber-300 font-bold">
               🔐 YOUR CLIENT LOGIN CREDENTIALS
             </div>
             <div class="space-y-1.5 text-xs sm:text-sm">
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70">
-                <span class="text-slate-400">Client Login URL:</span>
-                <a id="cred-login-url" href="/recon/login" class="font-mono-telemetry text-blue-400 hover:underline font-bold">
-                  https://tiberius.ai/recon/login
+              <div class="flex flex-wrap items-center justify-between gap-x-2 gap-y-0.5 py-1 border-b border-slate-700/70 min-w-0">
+                <span class="text-slate-400 shrink-0">Client Login URL:</span>
+                <a id="cred-login-url" href="/recon/login" style="text-transform: none;" class="font-mono text-blue-400 hover:underline font-bold min-w-0 break-all text-right">
+                  https://www.tiberius.ai/recon/login
                 </a>
               </div>
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70">
-                <span class="text-slate-400">Login Email:</span>
-                <span id="cred-login-email" class="font-mono-telemetry text-white font-bold">you@company.com</span>
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70 min-w-0">
+                <span class="text-slate-400 shrink-0">Login Email:</span>
+                <span id="cred-login-email" style="text-transform: none;" class="font-mono text-white font-bold min-w-0 truncate text-right">you@company.com</span>
               </div>
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70">
-                <span class="text-slate-400">Login Mobile Phone:</span>
-                <span id="cred-login-phone" class="font-mono-telemetry text-white font-bold">(830) 555-0199</span>
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70 min-w-0">
+                <span class="text-slate-400 shrink-0">Login Mobile Phone:</span>
+                <span id="cred-login-phone" style="text-transform: none;" class="font-mono text-white font-bold min-w-0 truncate text-right">(830) 555-0199</span>
               </div>
-              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70">
-                <span class="text-slate-400">Account Password:</span>
-                <span id="cred-login-password" class="font-mono-telemetry text-emerald-400 font-bold">••••••••</span>
+              <div class="flex items-center justify-between gap-2 py-1 border-b border-slate-700/70 min-w-0">
+                <span class="text-slate-400 shrink-0">Account Password:</span>
+                <span id="cred-login-password" style="text-transform: none;" class="font-mono text-emerald-400 font-bold min-w-0 truncate text-right">••••••••</span>
               </div>
               <div class="flex items-center justify-between gap-2 py-1">
                 <span class="text-slate-400">Backup Territory PIN:</span>
-                <span id="cred-login-pin" class="font-mono-telemetry text-amber-300 font-bold">78130</span>
+                <span id="cred-login-pin" style="text-transform: none;" class="font-mono text-amber-300 font-bold">78130</span>
               </div>
             </div>
           </div>
 
-          <div class="p-4 rounded-xl bg-slate-800/95 border border-slate-700 space-y-2.5">
+          <div class="p-4 rounded-xl bg-slate-800/95 border border-slate-700 space-y-2.5 min-w-0">
             <div class="font-mono-telemetry text-xs text-emerald-400 font-bold">
-              📡 TERRITORY &amp; WELCOME DISPATCH STATUS
+              📡 SETUP &amp; WELCOME DISPATCH STATUS
             </div>
             <div class="space-y-2 text-xs">
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
-                <span class="text-slate-400 block text-[10px] font-mono-telemetry">LOCKED TERRITORY &amp; PORTALS</span>
+                <span id="onb-territory-summary-label" class="text-slate-400 block text-[10px] font-mono-telemetry">LOCKED TERRITORY &amp; PORTALS</span>
                 <span id="cred-territory-summary" class="text-white font-semibold">
                   78130 (New Braunfels, TX) • Comal CAD &amp; EnerGov
                 </span>
               </div>
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
                 <span class="text-slate-400 block text-[10px] font-mono-telemetry">WELCOME EMAIL (RESEND)</span>
-                <span id="cred-email-status" class="text-emerald-400 font-mono-telemetry font-bold">
+                <span id="cred-email-status" style="text-transform: none;" class="text-emerald-400 font-mono font-bold block truncate">
                   ✓ Sent to your inbox via recon@send.tiberius.ai
                 </span>
               </div>
               <div class="p-2.5 rounded-lg bg-slate-900 border border-slate-700">
                 <span class="text-slate-400 block text-[10px] font-mono-telemetry">WELCOME SMS (TWILIO)</span>
-                <span id="cred-sms-status" class="text-emerald-400 font-mono-telemetry font-bold">
+                <span id="cred-sms-status" style="text-transform: none;" class="text-emerald-400 font-mono font-bold block truncate">
                   ✓ Sent to your mobile phone
                 </span>
               </div>
@@ -223,27 +224,28 @@
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3">
             <a
-              id="launch-briefing-btn"
-              href="/recon/briefing"
-              class="btn-trust-emerald py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
-            >
-              <span>☕ 7:00 AM Briefing Cards →</span>
-            </a>
-            <a
               id="launch-inbox-btn"
               href="/recon/inbox"
-              class="btn-executive-navy py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
+              class="btn-trust-emerald py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
             >
-              <span>💬 Conversation Room →</span>
+              <span id="launch-inbox-label">💬 Conversation Room →</span>
             </a>
             <a
               id="launch-command-btn"
               href="/recon/command"
-              class="btn-outline-slate py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
+              class="btn-executive-navy py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
             >
-              <span>🧠 Shop Knowledge Base →</span>
+              <span id="launch-command-label">🧠 Shop Knowledge Base →</span>
             </a>
             <a
+              id="launch-briefing-btn"
+              href="/recon/briefing"
+              class="btn-outline-slate py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
+            >
+              <span id="launch-briefing-label">☕ 7:00 AM Briefing Cards →</span>
+            </a>
+            <a
+              id="launch-login-btn"
               href="/recon/login"
               class="btn-outline-slate py-3.5 px-4 rounded-xl text-xs sm:text-sm font-bold text-center inline-flex items-center justify-center gap-1.5"
             >
@@ -256,14 +258,14 @@
       <!-- ====================================================================
            MAIN 3-STEP ONBOARDING FORM
            ==================================================================== -->
-      <form id="client-onboarding-form" class="space-y-8" novalidate>
+      <form id="client-onboarding-form" action="/api/recon/activate" method="POST" class="space-y-8" novalidate>
 
         <!-- STEP 1: ACCOUNT & LOGIN CREDENTIALS -->
         <section class="bg-slate-900 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
               <div class="font-mono-telemetry text-xs text-amber-300 font-bold">STEP 01 OF 03 • ACCOUNT &amp; LOGIN CREDENTIALS</div>
-              <h2 class="font-display font-bold text-xl text-white mt-0.5">
+              <h2 id="onb-step1-heading" class="font-display font-bold text-xl text-white mt-0.5">
                 Who Should Receive the 6:45 AM Recon Briefing &amp; Replies?
               </h2>
             </div>
@@ -275,26 +277,32 @@
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
               <label for="onb-company-name" class="block text-xs font-bold text-slate-200 mb-1.5">
-                Company / Shop Name *
+                Company / Business Name *
               </label>
               <input
                 id="onb-company-name"
+                name="company"
                 type="text"
                 required
-                placeholder="e.g., Hill Country Commercial Concrete LLC"
+                autocomplete="organization"
+                enterkeyhint="next"
+                placeholder="e.g., Hill Country Custom Remodeling"
                 class="enterprise-input"
               />
             </div>
 
             <div>
-              <label for="onb-owner-name" class="block text-xs font-bold text-slate-200 mb-1.5">
-                Owner or Lead Estimator Name (Signs Outbound Emails) *
+              <label id="onb-owner-label" for="onb-owner-name" class="block text-xs font-bold text-slate-200 mb-1.5">
+                Owner or Primary Contact Name *
               </label>
               <input
                 id="onb-owner-name"
+                name="name"
                 type="text"
                 required
-                placeholder="e.g., Mike Reynolds"
+                autocomplete="name"
+                enterkeyhint="next"
+                placeholder="e.g., Jake Callahan"
                 class="enterprise-input"
               />
             </div>
@@ -305,40 +313,61 @@
               </label>
               <input
                 id="onb-work-email"
+                name="email"
                 type="email"
                 required
-                placeholder="e.g., mike@hillcountryconcrete.com"
+                autocomplete="username"
+                spellcheck="false"
+                enterkeyhint="next"
+                placeholder="e.g., jake@callahanremodeling.com"
                 class="enterprise-input"
               />
             </div>
 
             <div>
-              <label for="onb-mobile-phone" class="block text-xs font-bold text-slate-200 mb-1.5">
-                Direct Cell Number (Receives 6:45 AM Scout Link &amp; Hot-Reply Alerts) *
+              <label id="onb-phone-label" for="onb-mobile-phone" class="block text-xs font-bold text-slate-200 mb-1.5">
+                Direct Cell Number (Receives Live Preview Link &amp; Instant Lead Alerts) *
               </label>
               <input
                 id="onb-mobile-phone"
+                name="phone"
                 type="tel"
                 required
+                autocomplete="tel"
+                inputmode="tel"
+                enterkeyhint="next"
                 placeholder="e.g., (830) 555-0199"
                 class="enterprise-input"
               />
             </div>
 
             <div class="sm:col-span-2">
-              <label for="onb-password" class="block text-xs font-bold text-slate-200 mb-1.5">
-                Create Your Account Password (For https://tiberius.ai/recon/login) *
-              </label>
+              <div class="flex items-center justify-between gap-2 mb-1.5">
+                <label id="onb-password-label" for="onb-password" class="block text-xs font-bold text-slate-200">
+                  Create Your Account Password (For Client Sign-In) *
+                </label>
+                <button
+                  id="btn-toggle-onb-password"
+                  type="button"
+                  aria-pressed="false"
+                  aria-controls="onb-password"
+                  class="px-2.5 py-1 rounded-md bg-slate-800 hover:bg-slate-700 border border-slate-600 text-[11px] font-mono text-slate-200 cursor-pointer"
+                >
+                  👁 Show Password
+                </button>
+              </div>
               <input
                 id="onb-password"
-                type="text"
+                name="new-password"
+                type="password"
                 required
                 autocomplete="new-password"
-                placeholder="Choose a password (e.g., Concrete78130!)"
+                enterkeyhint="next"
+                placeholder="Choose a password (e.g., Callahan78130!)"
                 class="enterprise-input"
               />
               <p class="text-[11px] text-slate-400 mt-1">
-                Tip: We show your password in plain text here so you can verify it before we email and text your credentials.
+                Tip: Click "Show Password" anytime to verify it before we email and text your login credentials.
               </p>
             </div>
           </div>
@@ -348,8 +377,8 @@
         <section class="bg-slate-900 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-5">
           <div class="flex items-center justify-between border-b border-slate-700 pb-4">
             <div>
-              <div class="font-mono-telemetry text-xs text-blue-400 font-bold">STEP 02 OF 03 • TERRITORY &amp; PERMIT FILTERS</div>
-              <h2 class="font-display font-bold text-xl text-white mt-0.5">
+              <div id="onb-step2-kicker" class="font-mono-telemetry text-xs text-blue-400 font-bold">STEP 02 OF 03 • TERRITORY &amp; PERMIT FILTERS</div>
+              <h2 id="onb-step2-heading" class="font-display font-bold text-xl text-white mt-0.5">
                 Which Trade, Zip Code &amp; Minimum Job Size Should Your Scout Hunt?
               </h2>
             </div>
@@ -360,10 +389,10 @@
 
           <div class="grid grid-cols-1 sm:grid-cols-2 gap-5">
             <div>
-              <label for="onb-primary-trade" class="block text-xs font-bold text-slate-200 mb-1.5">
+              <label id="onb-trade-label" for="onb-primary-trade" class="block text-xs font-bold text-slate-200 mb-1.5">
                 Primary Contracting Trade *
               </label>
-              <select id="onb-primary-trade" class="enterprise-select">
+              <select id="onb-primary-trade" name="primaryTrade" class="enterprise-select">
                 <option value="Commercial Concrete">Commercial Concrete &amp; Paving</option>
                 <option value="Roofing / Exteriors">Roofing / Storm Restoration &amp; Exteriors</option>
                 <option value="Electrical / HVAC">Electrical, Mechanical &amp; HVAC (MEP)</option>
@@ -373,15 +402,19 @@
             </div>
 
             <div>
-              <label for="onb-territory-zip" class="block text-xs font-bold text-slate-200 mb-1.5">
+              <label id="onb-zip-label" for="onb-territory-zip" class="block text-xs font-bold text-slate-200 mb-1.5">
                 Primary Headquarters / Target Zip Code *
               </label>
               <input
                 id="onb-territory-zip"
+                name="postal-code"
                 type="text"
                 maxlength="10"
                 value="78130"
                 required
+                autocomplete="postal-code"
+                inputmode="numeric"
+                enterkeyhint="next"
                 placeholder="e.g., 78130"
                 class="enterprise-input font-mono-telemetry"
               />
@@ -391,10 +424,10 @@
             </div>
 
             <div>
-              <label for="onb-min-valuation" class="block text-xs font-bold text-slate-200 mb-1.5">
+              <label id="onb-valuation-label" for="onb-min-valuation" class="block text-xs font-bold text-slate-200 mb-1.5">
                 Minimum Permit / Project Valuation Filter
               </label>
-              <select id="onb-min-valuation" class="enterprise-select">
+              <select id="onb-min-valuation" name="minValuation" class="enterprise-select">
                 <option value="75000">$75,000+ Permits &amp; Commercial Jobs</option>
                 <option value="100000" selected>$100,000+ Commercial Permits &amp; High-End Residential</option>
                 <option value="150000">$150,000+ Mid-Size Commercial Buildouts</option>
@@ -403,25 +436,40 @@
             </div>
 
             <div>
-              <label for="onb-tier-level" class="block text-xs font-bold text-slate-200 mb-1.5">
+              <label id="onb-tier-label" for="onb-tier-level" class="block text-xs font-bold text-slate-200 mb-1.5">
                 Active Subscription Tier
               </label>
-              <select id="onb-tier-level" class="enterprise-select">
+              <select id="onb-tier-level" name="tierLevel" class="enterprise-select">
                 <option value="Tier 2: Commercial Permits" selected>Local Building Permit Radar ($399/mo after 7-day trial • Max 2/Zip)</option>
                 <option value="Tier 3: Full Territory Exclusivity">Home + Commercial Lock ($599/mo after 7-day trial • 100% Zip Exclusive)</option>
                 <option value="Tier 1: B2B Deal Scout">Commercial Owner Radar ($199/mo after 7-day trial • B2B Prospecting)</option>
               </select>
+            </div>
+
+            <div id="onb-smart-site-extras" class="hidden sm:col-span-2">
+              <label for="onb-calendar-pref" class="block text-xs font-bold text-slate-200 mb-1.5">
+                Booking Calendar Link, Business Hours &amp; Brand Color / Logo Notes (Optional)
+              </label>
+              <input
+                id="onb-calendar-pref"
+                name="calendarPreference"
+                type="text"
+                enterkeyhint="next"
+                placeholder="e.g., Calendly link, Mon–Fri 8am–5pm estimate windows, or navy/gold brand colors"
+                class="enterprise-input"
+              />
             </div>
           </div>
 
           <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 flex items-start gap-3">
             <input
               id="onb-sms-alerts-bundle"
+              name="smsAlertsBundle"
               type="checkbox"
               checked
               class="mt-1 w-4 h-4 accent-emerald-500 rounded cursor-pointer"
             />
-            <label for="onb-sms-alerts-bundle" class="text-xs sm:text-sm text-slate-200 cursor-pointer">
+            <label id="onb-sms-bundle-text" for="onb-sms-alerts-bundle" class="text-xs sm:text-sm text-slate-200 cursor-pointer">
               <strong class="text-white">7:00 AM Daily Permit &amp; Owner Alert Dispatch (Included in All Plans):</strong> Sends your verified county building permits, owner phone numbers, and pre-written bid intros every morning at 7:00 AM.
             </label>
           </div>
@@ -431,11 +479,11 @@
         <section class="bg-slate-900 border border-slate-700 rounded-2xl p-6 sm:p-8 space-y-5">
           <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3 border-b border-slate-700 pb-4">
             <div>
-              <div class="font-mono-telemetry text-xs text-emerald-400 font-bold">STEP 03 OF 03 • AUTONOMOUS SHOP KNOWLEDGE BASE</div>
-              <h2 class="font-display font-bold text-xl text-white mt-0.5">
+              <div id="onb-step3-kicker" class="font-mono-telemetry text-xs text-emerald-400 font-bold">STEP 03 OF 03 • AUTONOMOUS SHOP KNOWLEDGE BASE</div>
+              <h2 id="onb-step3-heading" class="font-display font-bold text-xl text-white mt-0.5">
                 Teach Your AI Scout Your Services, Licenses &amp; Local Proof Projects
               </h2>
-              <p class="text-xs text-slate-300 mt-0.5">
+              <p id="onb-step3-desc" class="text-xs text-slate-300 mt-0.5">
                 Enter your website below and click <strong class="text-white">Auto-Scan Website</strong> - or type your details directly. Your AI uses these exact facts to write your 7:00 AM bid intros and Conversation Room replies.
               </p>
             </div>
@@ -447,12 +495,17 @@
           <!-- Website Auto-Scanner Bar -->
           <div class="p-4 rounded-xl bg-slate-800/90 border border-slate-700 space-y-2">
             <label for="onb-website-url" class="block text-xs font-bold text-amber-300">
-              Have an Existing Website? Auto-Extract Your Services &amp; Credentials:
+              Have an Existing Website or Google Business Link? Auto-Extract Your Logo, Services &amp; Reviews:
             </label>
             <div class="flex flex-col sm:flex-row gap-2.5">
               <input
                 id="onb-website-url"
+                name="websiteUrl"
                 type="url"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                enterkeyhint="next"
                 placeholder="https://www.yourcompanywebsite.com"
                 class="enterprise-input flex-1"
               />
@@ -473,7 +526,9 @@
               </label>
               <input
                 id="onb-core-services"
+                name="coreServices"
                 type="text"
+                enterkeyhint="next"
                 value="Commercial Tilt-Wall & Structural Slabs, Heavy-Duty Truck Aprons & Loading Docks, ADA Ramp & Sidewalk Compliance, Post-Tension Foundations"
                 class="enterprise-input"
               />
@@ -485,7 +540,9 @@
               </label>
               <input
                 id="onb-certs-bonding"
+                name="certsBonding"
                 type="text"
+                enterkeyhint="next"
                 value="ACI-Certified Finishers • $2M/$5M Commercial GL + Workers Comp • Bonded up to $1.5M"
                 class="enterprise-input"
               />
@@ -497,31 +554,37 @@
               </label>
               <input
                 id="onb-years-in-biz"
+                name="yearsInBiz"
                 type="text"
+                enterkeyhint="next"
                 value="15+ Years Serving Central & South Texas"
                 class="enterprise-input"
               />
             </div>
 
             <div class="sm:col-span-2">
-              <label for="onb-proof-project" class="block text-xs font-bold text-slate-200 mb-1.5">
+              <label id="onb-proof-label" for="onb-proof-project" class="block text-xs font-bold text-slate-200 mb-1.5">
                 Recent Local Completed Proof Project (Referenced in Sentence #2 of Your Morning Drafts)
               </label>
               <input
                 id="onb-proof-project"
+                name="proofProject"
                 type="text"
+                enterkeyhint="next"
                 value="a 22,000 sq ft commercial tilt-wall & dock apron project that passed city inspection ahead of schedule"
                 class="enterprise-input"
               />
             </div>
 
             <div class="sm:col-span-2">
-              <label for="onb-guarantee" class="block text-xs font-bold text-slate-200 mb-1.5">
-                Shop Guarantee / Why GCs &amp; Property Managers Pick You Over Rivals
+              <label id="onb-guarantee-label" for="onb-guarantee" class="block text-xs font-bold text-slate-200 mb-1.5">
+                Shop Guarantee / Why Customers Pick You Over Competitors
               </label>
               <input
                 id="onb-guarantee"
+                name="guarantee"
                 type="text"
+                enterkeyhint="done"
                 value="zero day-labor subs, in-house equipment, and a 100% clean-site schedule guarantee"
                 class="enterprise-input"
               />
@@ -562,10 +625,10 @@
 
   <footer class="section-bg-white border-t border-slate-800 py-8 px-4 sm:px-6 lg:px-8 mt-12">
     <div class="max-w-[1280px] mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-slate-400 font-mono-telemetry">
-      <span>TIBERIUS RECON™ • NEW CLIENT ONBOARDING &amp; TERRITORY LOCK</span>
+      <span id="onb-footer-brand-label">TIBERIUS RECON™ • NEW CLIENT ONBOARDING &amp; TERRITORY LOCK</span>
       <div class="flex items-center gap-5">
-        <a href="/recon" class="text-slate-300 hover:underline">← Recon Sales Page</a>
-        <a href="/recon/login" class="text-emerald-400 hover:underline">Client Sign-In Portal →</a>
+        <a id="onb-footer-back-link" href="/recon" class="text-slate-300 hover:underline">← Recon Sales Page</a>
+        <a id="onb-footer-login-link" href="/recon/login" class="text-emerald-400 hover:underline">Client Sign-In Portal →</a>
       </div>
     </div>
   </footer>

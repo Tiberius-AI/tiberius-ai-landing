@@ -5,17 +5,18 @@
  * queuing their custom mock-up site to try soon) and supports downstream webhook forwarding.
  */
 
-function parseEmailAndBusinessName(rawEmailInput = '', explicitBusinessName = '') {
-  const raw = String(rawEmailInput || '').trim();
-  const explicitBiz = String(explicitBusinessName || '').trim();
-  const emailMatch = raw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+function parseEmailAndBusinessName(rawEmailInput = '', explicitBusinessName = '', fallbackNameInput = '') {
+  const combinedForEmail = [rawEmailInput, fallbackNameInput, explicitBusinessName].filter(Boolean).join(' ');
+  const emailMatch = combinedForEmail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
   const cleanEmail = emailMatch ? emailMatch[0] : '';
 
+  const explicitBiz = String(explicitBusinessName || '').replace(cleanEmail, '').trim();
   if (explicitBiz) {
     return { cleanEmail, businessName: explicitBiz };
   }
 
   // Extract business name if user entered "john@miller.com (Miller Remodeling)" or "john@gmail.com - Sweet Tooth Bakery"
+  const raw = String(rawEmailInput || '').trim();
   let remainder = raw
     .replace(cleanEmail, '')
     .replace(/^[\s\-–—•|/(),:]+|[\s\-–—•|/(),:]+$/g, '')
@@ -29,7 +30,7 @@ function parseEmailAndBusinessName(rawEmailInput = '', explicitBusinessName = ''
   return { cleanEmail, businessName: '' };
 }
 
-function buildWelcomeSmsBody(lead) {
+function buildWelcomeSmsBody(lead, mockupUrl = '') {
   const firstName = String(lead.name || 'there').trim().split(/\s+/)[0] || 'there';
   const bizLabel = lead.businessName ? lead.businessName : 'your business';
 
@@ -42,7 +43,7 @@ function buildWelcomeSmsBody(lead) {
   }
 
   if (lead.source === 'stripe-checkout-completed') {
-    return `🎉 Welcome to Tiberius Smart Sites, ${firstName}! Your Stripe checkout (${lead.planLabel || lead.ownershipPreference}) is confirmed and your 7-day custom build slot for ${bizLabel} is locked in. Complete your 60-second Auto-Scan at https://www.tiberius.ai/recon/onboarding?smart_site=1 or reply here anytime with questions!`;
+    return `🎉 Welcome to Tiberius Smart Sites, ${firstName}! Your Stripe checkout (${lead.planLabel || lead.ownershipPreference}) is confirmed and your 7-day custom build slot for ${bizLabel} is locked in. Complete your 2-minute Build Kickoff at https://www.tiberius.ai/smartsites/onboarding (we also emailed your pre-filled link — reply here anytime!)`;
   }
 
   if (lead.question) {
@@ -52,23 +53,46 @@ function buildWelcomeSmsBody(lead) {
     )}"! Our team will also be making a custom Smart Site mock-up for ${bizLabel} for you to try soon. Reply here anytime with your business type + city or follow-up questions!`;
   }
 
-  if (lead.source === 'ai-employee-trial-started') {
-    return `🎉 Boss, I'm live! Your Tiberius AI Employee 7-day free trial ($0.00 charged today) for ${bizLabel} is active, and your first 7:30 AM Morning Briefing is scheduled for tomorrow. We'll text you here on Day 5 (48 hrs before billing)—reply anytime to test me right now!`;
+  if (lead.source === 'alfred-crimson-live-demo' || lead.source === 'vesper-live-demo') {
+    return `Vesper here at Tiberius AI (+1 830-360-8517): catching your ${lead.industry || 'business'} missed-call test right away! In your business, I greet missed callers, qualify their request, and alert Alfred so you can tap OK before booking. Reply anytime or start your $0.00 7-day trial at https://www.tiberius.ai/signup`;
   }
 
-  if (lead.source === 'ai-employee-pre-trial-signup' || lead.source === 'ai-employee-quick-trial-form') {
-    return `👋 Hey ${firstName}! Your Tiberius AI Employee account for ${bizLabel} is almost ready—finish unlocking your $0.00 7-day free trial at https://www.tiberius.ai/signup or reply here anytime with questions!`;
+  if (lead.source === 'ai-employee-trial-started' || lead.source === 'ai-employee-handoff') {
+    const rawFirst = String(lead.name || '').trim().split(/\s+/)[0];
+    const greetName = rawFirst ? `Hi ${rawFirst}, we` : 'We';
+    const planText = String(lead.planLabel || lead.ownershipPreference || '');
+    const isStage2 = /stage\s*2|vesper|office-manager/i.test(planText);
+    if (isStage2) {
+      return `Tiberius AI: ${greetName} received your Alfred and Vesper setup request for ${bizLabel}. $0 charged. No card required. To help us set up Vesper, reply with the business number you want to forward missed calls from and where you'd like the call summaries sent. We'll send your portal invite once it's ready.`;
+    }
+    return `Tiberius AI: ${greetName} received your Alfred setup request for ${bizLabel}. $0 charged. No card required. We'll send your portal invite once it's ready. Reply here with any questions.`;
   }
 
-  if (lead.source === 'ai-employee-handoff') {
-    return `Hey ${firstName}! Your Tiberius AI Employee 24-hour build (${lead.ownershipPreference || '$1,497 Turnkey Ownership'}) for ${bizLabel} is reserved. Complete your 15-minute live handoff preview at https://www.tiberius.ai/handoff or reply here anytime with questions!`;
+  if (
+    lead.source === 'ai-employee-pre-trial-signup' ||
+    lead.source === 'ai-employee-quick-trial-form' ||
+    lead.source === 'ai-employee-duo-quick-trial'
+  ) {
+    return `Tiberius AI: Hi ${firstName}, finish requesting setup for your 7-day free trial ($0 today, no card required) for ${bizLabel} at https://www.tiberius.ai/signup or reply here with any questions.`;
   }
 
   if (lead.source === 'home-3-sec-sms-simulator') {
-    return `⚡ Tiberius 3-Second AI Text Demo (${lead.industry}): Boom—delivered in under 3 seconds! This is how fast your Smart Site texts back missed calls & new leads. Want us to make a custom mock-up site for your business to try out soon? Reply with your business name + what you do!`;
+    return `⚡ Tiberius 3-Second AI Text Demo (${lead.industry}): Delivered in under 3 seconds! This is how fast your Smart Site texts back missed calls and new leads. Reply with your business name + city if you want us to build a free custom Smart Site mock-up ($0, no card) for your shop!`;
   }
 
-  return `⚡ Hey ${firstName}! It's Alfred from Tiberius Smart Sites—here is the live 3-second AI text reply from the walkthrough video you just unlocked! Our Texas team will also be making a custom mock-up site for ${bizLabel} for you to try out soon. Reply with what your business does + your city (or ask any question) to test how fast our AI texts back!`;
+  if (lead.source === 'free-custom-mockup-request') {
+    const greeting = lead.name ? `Howdy ${firstName}!` : 'Howdy!';
+    const previewPart = mockupUrl
+      ? `Your FREE custom Smart Site mock-up + 3-benefit breakdown for ${bizLabel} ($0, no credit card) is ready: ${mockupUrl}`
+      : `Your FREE custom Smart Site mock-up + 3-benefit breakdown for ${bizLabel} is ready ($0, no credit card).`;
+    return `⚡ ${greeting} It's Alfred at Tiberius AI—here's your 3-sec AI text demo! ${previewPart}${lead.cleanEmail ? ' (Desktop copy emailed too!)' : ''} Reply anytime with questions!`;
+  }
+
+  if (mockupUrl) {
+    return `⚡ Hey ${firstName}! It's Alfred from Tiberius Smart Sites. Here is your live 3-sec AI text demo + interactive Smart Site mock-up for ${bizLabel}: ${mockupUrl} — Reply anytime to test how fast our AI texts back!`;
+  }
+
+  return `⚡ Hey ${firstName}! It's Alfred from Tiberius Smart Sites. Here is your live 3-second AI text demo! Our Texas team has queued your free custom Smart Site mock-up + 3-benefit breakdown for ${bizLabel} ($0, no card). Reply with your main service + city or ask any question to test how fast our AI texts back!`;
 }
 
 module.exports = async function handler(req, res) {
@@ -95,20 +119,33 @@ module.exports = async function handler(req, res) {
   const payload = req.body || {};
   const { cleanEmail, businessName } = parseEmailAndBusinessName(
     payload.email || '',
-    payload.businessName || ''
+    payload.businessName || '',
+    payload.name || ''
   );
+  const cleanedPersonName = String(payload.name || '').replace(cleanEmail, '').trim();
+
+  // Extract city if businessName includes ", City" (e.g. "Callahan Remodeling, New Braunfels")
+  let parsedBizName = businessName;
+  let inferredCity = payload.serviceArea || '';
+  if (businessName.includes(',') && !inferredCity) {
+    const parts = businessName.split(',').map((s) => s.trim()).filter(Boolean);
+    if (parts.length >= 2) {
+      parsedBizName = parts[0];
+      inferredCity = parts.slice(1).join(', ');
+    }
+  }
 
   const enrichedLead = {
     id: `lead_${Date.now()}`,
     industry: payload.industry || 'Home Services & Contracting (Remodel, Roof, Trades)',
-    name: payload.name || '',
+    name: cleanedPersonName,
     role: payload.role || '',
-    businessName,
+    businessName: parsedBizName,
     phone: payload.phone || '',
-    email: payload.email || '',
+    email: payload.email || cleanEmail || '',
     cleanEmail,
     websiteOrGbp: payload.websiteOrGbp || '',
-    serviceArea: payload.serviceArea || '',
+    serviceArea: inferredCity,
     yearsInBusiness: payload.yearsInBusiness || '',
     topServices: payload.topServices || '',
     typicalPricing: payload.typicalPricing || '',
@@ -127,23 +164,86 @@ module.exports = async function handler(req, res) {
     timestamp: new Date().toISOString()
   };
 
-  const smsBody = buildWelcomeSmsBody(enrichedLead);
-
   let smsReceipt = null;
+  let buyerEmailReceipt = null;
+  let mockupEmailReceipt = null;
+  let mockupUrl = null;
+  let onboardingUrl = null;
   let adminNotificationReceipt = null;
   const cleanPhoneDigits = String(enrichedLead.phone || '').replace(/\D/g, '');
+  const isPostCheckoutSale = enrichedLead.source === 'stripe-checkout-completed';
+  const isAiEmployeeOrRecon = /^(ai-employee|alfred-crimson|recon)/i.test(enrichedLead.source);
   const shouldSmsProspect =
-    cleanPhoneDigits.length >= 10 && enrichedLead.source !== 'stripe-checkout-initiated';
+    !payload.skipSms &&
+    cleanPhoneDigits.length >= 10 &&
+    enrichedLead.source !== 'stripe-checkout-initiated';
+
+  // Fast live website enrichment & 3-leak X-Ray when generating a Smart Site preview
+  let leakReport = null;
+  if (!isPostCheckoutSale && !isAiEmployeeOrRecon) {
+    try {
+      const { runSiteLeakXRay } = require('../workers/enrichment/site-leak-xray');
+      const rawSiteCandidate = enrichedLead.websiteOrGbp ||
+        (/\.[a-z]{2,}/i.test(enrichedLead.businessName) && !enrichedLead.businessName.includes(' ')
+          ? enrichedLead.businessName
+          : '');
+      const normalizedSiteUrl = rawSiteCandidate
+        ? /^https?:\/\//i.test(rawSiteCandidate)
+          ? rawSiteCandidate
+          : `https://${rawSiteCandidate}`
+        : '';
+
+      if (normalizedSiteUrl && !enrichedLead.websiteOrGbp) {
+        enrichedLead.websiteOrGbp = normalizedSiteUrl;
+      }
+
+      leakReport = await runSiteLeakXRay(
+        {
+          companyName: enrichedLead.businessName || 'Your Business',
+          primaryTrade: enrichedLead.industry,
+          city: enrichedLead.serviceArea || 'New Braunfels',
+          websiteUrl: normalizedSiteUrl
+        },
+        { fetchLiveDom: Boolean(normalizedSiteUrl), timeoutMs: 2000 }
+      );
+
+      if (
+        leakReport &&
+        leakReport.domTelemetry &&
+        leakReport.domTelemetry.pageTitle &&
+        (!enrichedLead.businessName || /\.[a-z]{2,}/i.test(enrichedLead.businessName))
+      ) {
+        const cleanTitle = leakReport.domTelemetry.pageTitle.split(/[|–—•-]/)[0].trim();
+        if (cleanTitle.length >= 2 && cleanTitle.length <= 55) {
+          enrichedLead.businessName = cleanTitle;
+        }
+      }
+    } catch (_xrayErr) {
+      leakReport = null;
+    }
+  }
 
   try {
     const {
       sendMasterTwilioSmsToContractor,
-      dispatchAdminLeadAndSaleNotification
+      dispatchAdminLeadAndSaleNotification,
+      dispatchSmartSitePostCheckoutBuyerWelcome,
+      buildSmartSiteMockupPreviewUrl,
+      dispatchSmartSiteCustomMockupEmail
     } = require('../workers/comms-dispatcher');
+
+    if (!isPostCheckoutSale && !isAiEmployeeOrRecon && (enrichedLead.businessName || enrichedLead.cleanEmail || enrichedLead.source === 'free-custom-mockup-request')) {
+      mockupUrl = buildSmartSiteMockupPreviewUrl(enrichedLead, 'https://www.tiberius.ai');
+      if (!enrichedLead.primaryGoal) {
+        enrichedLead.primaryGoal = `Generated Preview: ${mockupUrl}`;
+      }
+    }
+
+    const smsBody = buildWelcomeSmsBody(enrichedLead, mockupUrl || '');
 
     const resolvedCategory =
       enrichedLead.eventCategory ||
-      (enrichedLead.source === 'stripe-checkout-completed'
+      (isPostCheckoutSale
         ? 'SALE'
         : enrichedLead.source === 'stripe-checkout-initiated'
         ? 'CHECKOUT_INITIATED'
@@ -151,34 +251,75 @@ module.exports = async function handler(req, res) {
         ? 'TRIAL'
         : 'LEAD');
 
-    const [prospectSmsRes, adminAlertRes] = await Promise.allSettled([
-      shouldSmsProspect
-        ? sendMasterTwilioSmsToContractor({
-            toPhone: enrichedLead.phone,
-            bodyText: smsBody
-          })
-        : Promise.resolve(null),
-      dispatchAdminLeadAndSaleNotification({
-        lead: enrichedLead,
-        eventCategory: resolvedCategory
-      })
-    ]);
+    if (isPostCheckoutSale) {
+      const [buyerWelcomeRes, adminAlertRes] = await Promise.allSettled([
+        dispatchSmartSitePostCheckoutBuyerWelcome({
+          lead: enrichedLead,
+          sendSms: shouldSmsProspect,
+          sendEmail: Boolean(enrichedLead.cleanEmail)
+        }),
+        dispatchAdminLeadAndSaleNotification({
+          lead: enrichedLead,
+          eventCategory: resolvedCategory
+        })
+      ]);
 
-    smsReceipt = prospectSmsRes.status === 'fulfilled' ? prospectSmsRes.value : null;
-    adminNotificationReceipt = adminAlertRes.status === 'fulfilled' ? adminAlertRes.value : null;
+      const welcomeVal =
+        buyerWelcomeRes.status === 'fulfilled' ? buyerWelcomeRes.value : null;
+      smsReceipt = welcomeVal ? welcomeVal.buyerSmsReceipt : null;
+      buyerEmailReceipt = welcomeVal ? welcomeVal.buyerEmailReceipt : null;
+      onboardingUrl = welcomeVal ? welcomeVal.onboardingUrl : null;
+      adminNotificationReceipt =
+        adminAlertRes.status === 'fulfilled' ? adminAlertRes.value : null;
+    } else {
+      const shouldEmailMockup =
+        Boolean(enrichedLead.cleanEmail) && !isAiEmployeeOrRecon && Boolean(mockupUrl);
+
+      const [prospectSmsRes, prospectMockupEmailRes, adminAlertRes] = await Promise.allSettled([
+        shouldSmsProspect
+          ? sendMasterTwilioSmsToContractor({
+              toPhone: enrichedLead.phone,
+              bodyText: smsBody
+            })
+          : Promise.resolve(null),
+        shouldEmailMockup
+          ? dispatchSmartSiteCustomMockupEmail({
+              lead: enrichedLead,
+              mockupUrl,
+              leakReport
+            })
+          : Promise.resolve(null),
+        dispatchAdminLeadAndSaleNotification({
+          lead: enrichedLead,
+          eventCategory: resolvedCategory
+        })
+      ]);
+
+      smsReceipt = prospectSmsRes.status === 'fulfilled' ? prospectSmsRes.value : null;
+      mockupEmailReceipt =
+        prospectMockupEmailRes.status === 'fulfilled' ? prospectMockupEmailRes.value : null;
+      buyerEmailReceipt = mockupEmailReceipt;
+      adminNotificationReceipt =
+        adminAlertRes.status === 'fulfilled' ? adminAlertRes.value : null;
+    }
+    enrichedLead._smsPreview = smsBody;
   } catch (_err) {
     smsReceipt = null;
   }
+  const smsBody = enrichedLead._smsPreview || buildWelcomeSmsBody(enrichedLead, mockupUrl || '');
+  delete enrichedLead._smsPreview;
 
   if (cleanPhoneDigits.length >= 10 || enrichedLead.cleanEmail || enrichedLead.name) {
     // Record the Smart Site lead, trial, or sale in the Conversation Room so replies thread cleanly
     try {
       const { ingestInboundWebhookReply } = require('../db/store');
-      let leadSummary = `[SMART SITE MOCK-UP QUEUED] ${
-        enrichedLead.name || 'New Lead'
+      let leadSummary = `[🎯 FREE SMART SITE MOCK-UP QUEUED] ${
+        enrichedLead.name || 'Owner'
       } (${enrichedLead.businessName || enrichedLead.industry}) • Phone: ${
         enrichedLead.phone || 'N/A'
-      } • Email: ${enrichedLead.email || 'N/A'} • Plan: ${enrichedLead.ownershipPreference}`;
+      } • Web/Email: ${enrichedLead.websiteOrGbp || enrichedLead.email || 'N/A'} • Offer: ${
+        enrichedLead.ownershipPreference
+      }`;
 
       if (enrichedLead.source === 'nb-guinea-pig-survey') {
         leadSummary = `[NB 30-DAY GUINEA PIG APPLICATION] ${enrichedLead.name || 'Owner'} (${
@@ -251,6 +392,10 @@ module.exports = async function handler(req, res) {
     webhookForwarded,
     smsDispatched: shouldSmsProspect,
     smsReceipt,
+    buyerEmailReceipt,
+    mockupEmailReceipt,
+    mockupUrl,
+    onboardingUrl,
     adminNotificationReceipt,
     lead: enrichedLead,
     smsPreview: smsBody

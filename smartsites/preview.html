@@ -1,0 +1,1089 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title id="page-doc-title">Custom AI Smart Site Preview | Tiberius AI</title>
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=Plus+Jakarta+Sans:wght@600;700;800&display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/images/logo4.png" />
+  <style>
+    :root {
+      --bg-dark: #070A10;
+      --bg-panel: #0F1522;
+      --bg-card: #151E30;
+      --accent: #F59E0B;
+      --accent-bright: #FBBF24;
+      --green: #16A34A;
+      --green-bright: #4ADE80;
+      --text-main: #F8FAFC;
+      --text-sub: #CBD5E1;
+      --text-muted: #94A3B8;
+      --border: rgba(255, 255, 255, 0.11);
+      --font-head: 'Plus Jakarta Sans', 'Inter', sans-serif;
+      --font-body: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; background: var(--bg-dark); color: var(--text-main); font-family: var(--font-body); }
+    body { min-height: 100vh; line-height: 1.55; overflow-x: hidden; padding-bottom: 76px; }
+    [hidden] { display: none !important; }
+    button, input, select { font: inherit; }
+
+    .visually-hidden:where(:not(:focus-within, :active)) {
+      position: absolute !important;
+      clip-path: inset(50%) !important;
+      overflow: hidden !important;
+      width: 1px !important;
+      height: 1px !important;
+      margin: -1px !important;
+      padding: 0 !important;
+      border: 0 !important;
+      white-space: nowrap !important;
+    }
+
+    .wrap { max-width: 1180px; margin: 0 auto; padding: 0 20px; }
+
+    /* ========================================================================
+       OWNER BRIEFING & 3-LEAK BREAKDOWN TOP PANEL (TIBERIUS BUILDER FRAME)
+       ======================================================================== */
+    .owner-audit-shell {
+      background: linear-gradient(180deg, #111827 0%, #0B1120 100%);
+      border-bottom: 2px solid rgba(245, 158, 11, 0.45);
+      padding: 18px 0 22px;
+    }
+    .audit-topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 14px;
+      flex-wrap: wrap;
+      margin-bottom: 14px;
+    }
+    .audit-badge-group {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .audit-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 11px;
+      border-radius: 999px;
+      background: rgba(245, 158, 11, 0.16);
+      border: 1px solid rgba(251, 191, 36, 0.5);
+      color: #FDE68A;
+      font-size: 11.5px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+    }
+    .bfcm-audit-pill {
+      background: rgba(22, 163, 74, 0.18);
+      border-color: rgba(74, 222, 128, 0.5);
+      color: #86EFAC;
+    }
+    .audit-actions {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    .btn-launch-domain {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 10px 18px;
+      border-radius: 10px;
+      background: var(--green);
+      color: #FFFFFF;
+      font-weight: 800;
+      font-size: 13.5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+      box-shadow: 0 4px 18px rgba(22, 163, 74, 0.35);
+    }
+    .btn-launch-domain:hover { background: #15803D; }
+
+    .audit-intro {
+      margin-bottom: 14px;
+    }
+    .audit-intro h1 {
+      font-family: var(--font-head);
+      font-size: clamp(18px, 2.3vw, 24px);
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 4px;
+    }
+    .audit-intro p {
+      font-size: 13.5px;
+      color: var(--text-sub);
+    }
+
+    .leaks-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 12px;
+    }
+    .leak-card {
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .leak-tag {
+      font-size: 11px;
+      font-weight: 800;
+      color: var(--accent-bright);
+      letter-spacing: 0.05em;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+    .leak-card h2 {
+      font-size: 14.5px;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 6px;
+    }
+    .leak-card p {
+      font-size: 12.5px;
+      color: var(--text-sub);
+      line-height: 1.5;
+    }
+    .leak-fix {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--green-bright);
+    }
+
+    /* ========================================================================
+       LIVE WORKING CLIENT SMART SITE MOCK-UP STAGE
+       ======================================================================== */
+    .mockup-browser-bar {
+      background: #1E293B;
+      border-top: 1px solid rgba(255, 255, 255, 0.12);
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      padding: 9px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12px;
+      color: #94A3B8;
+    }
+    .browser-dots { display: inline-flex; gap: 6px; }
+    .browser-dots span { width: 10px; height: 10px; border-radius: 50%; background: #475569; }
+    .browser-dots span:nth-child(1) { background: #EF4444; }
+    .browser-dots span:nth-child(2) { background: #F59E0B; }
+    .browser-dots span:nth-child(3) { background: #22C55E; }
+    .browser-domain-pill {
+      padding: 4px 14px;
+      border-radius: 999px;
+      background: #0F172A;
+      border: 1px solid rgba(255, 255, 255, 0.1);
+      color: #E2E8F0;
+      font-family: monospace;
+      font-size: 12px;
+    }
+
+    /* Client Smart Site Header */
+    .client-nav {
+      position: sticky;
+      top: 0;
+      z-index: 60;
+      background: rgba(7, 10, 16, 0.92);
+      backdrop-filter: blur(14px);
+      border-bottom: 1px solid var(--border);
+      padding: 14px 0;
+    }
+    .client-nav-inner {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 16px;
+    }
+    .client-brand {
+      display: flex;
+      align-items: center;
+      gap: 11px;
+      text-decoration: none;
+      color: #FFFFFF;
+    }
+    .client-monogram {
+      width: 40px;
+      height: 40px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, var(--accent) 0%, #D97706 100%);
+      color: #090D16;
+      font-family: var(--font-head);
+      font-weight: 900;
+      font-size: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+    .client-brand-text strong {
+      display: block;
+      font-family: var(--font-head);
+      font-size: 17px;
+      font-weight: 800;
+      letter-spacing: -0.01em;
+    }
+    .client-brand-text span {
+      display: block;
+      font-size: 11.5px;
+      color: var(--accent-bright);
+      font-weight: 600;
+    }
+    .client-nav-links {
+      display: flex;
+      align-items: center;
+      gap: 22px;
+    }
+    .client-nav-links a {
+      color: var(--text-sub);
+      text-decoration: none;
+      font-size: 13.5px;
+      font-weight: 600;
+    }
+    .client-nav-links a:hover { color: #FFFFFF; }
+    .client-nav-ctas {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .btn-outline-gold {
+      padding: 9px 15px;
+      border-radius: 9px;
+      border: 1px solid rgba(251, 191, 36, 0.55);
+      background: rgba(245, 158, 11, 0.12);
+      color: #FDE68A;
+      font-size: 13px;
+      font-weight: 700;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-solid-gold {
+      padding: 10px 18px;
+      border-radius: 9px;
+      border: none;
+      background: var(--accent);
+      color: #090D16;
+      font-size: 13.5px;
+      font-weight: 800;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .btn-solid-gold:hover { background: var(--accent-bright); }
+
+    /* Client Hero */
+    .client-hero {
+      padding: 56px 0 48px;
+      background: radial-gradient(circle at 75% 20%, rgba(245, 158, 11, 0.14), transparent 52%);
+    }
+    .client-hero-grid {
+      display: grid;
+      grid-template-columns: 1.08fr 0.92fr;
+      gap: 36px;
+      align-items: center;
+    }
+    .hero-loc-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 5px 13px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      font-weight: 700;
+      color: var(--accent-bright);
+      margin-bottom: 16px;
+    }
+    .client-hero h2 {
+      font-family: var(--font-head);
+      font-size: clamp(30px, 4.2vw, 48px);
+      line-height: 1.12;
+      font-weight: 800;
+      color: #FFFFFF;
+      margin-bottom: 16px;
+    }
+    .client-hero h2 .gold { color: var(--accent-bright); }
+    .client-hero p.lead {
+      font-size: 16.5px;
+      color: var(--text-sub);
+      margin-bottom: 24px;
+      max-width: 560px;
+    }
+    .hero-btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+      margin-bottom: 24px;
+    }
+    .btn-hero-primary {
+      padding: 15px 24px;
+      border-radius: 11px;
+      background: var(--accent);
+      color: #090D16;
+      font-weight: 800;
+      font-size: 15.5px;
+      text-decoration: none;
+      border: none;
+      cursor: pointer;
+    }
+    .btn-hero-secondary {
+      padding: 15px 22px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #FFFFFF;
+      font-weight: 700;
+      font-size: 15px;
+      text-decoration: none;
+      cursor: pointer;
+    }
+    .trust-strip {
+      display: flex;
+      gap: 18px;
+      flex-wrap: wrap;
+      font-size: 13px;
+      color: var(--text-sub);
+      font-weight: 600;
+    }
+    .trust-strip strong { color: var(--accent-bright); }
+
+    .hero-visual-card {
+      position: relative;
+      border-radius: 18px;
+      overflow: hidden;
+      border: 1px solid rgba(245, 158, 11, 0.35);
+      background: var(--bg-panel);
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+      max-height: 440px;
+    }
+    .hero-visual-card img {
+      width: 100%;
+      height: 440px;
+      object-fit: cover;
+      object-position: top center;
+      display: block;
+    }
+    .hero-visual-float {
+      position: absolute;
+      left: 16px;
+      right: 16px;
+      bottom: 16px;
+      padding: 12px 16px;
+      border-radius: 12px;
+      background: rgba(9, 13, 22, 0.92);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      font-size: 12.5px;
+    }
+    .hero-visual-float strong { color: var(--green-bright); display: block; }
+
+    /* Interactive Estimator + Live 3-Sec AI Concierge Section */
+    .interactive-grid-sec {
+      padding: 44px 0;
+      border-top: 1px solid var(--border);
+    }
+    .two-col-tools {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 24px;
+      align-items: stretch;
+    }
+    .tool-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 18px;
+      padding: 26px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .tool-kicker {
+      font-size: 11.5px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--accent-bright);
+      margin-bottom: 6px;
+    }
+    .tool-card h3 {
+      font-family: var(--font-head);
+      font-size: 22px;
+      font-weight: 800;
+      margin-bottom: 8px;
+    }
+    .tool-card p.sub {
+      font-size: 13.5px;
+      color: var(--text-sub);
+      margin-bottom: 18px;
+    }
+
+    .scope-pills {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 18px;
+    }
+    .scope-btn {
+      text-align: left;
+      padding: 12px 14px;
+      border-radius: 11px;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      cursor: pointer;
+      transition: border-color 0.15s ease, background 0.15s ease;
+    }
+    .scope-btn strong { display: block; font-size: 13.5px; margin-bottom: 2px; }
+    .scope-btn span { font-size: 11.5px; color: var(--text-muted); }
+    .scope-btn.is-active {
+      border-color: var(--accent-bright);
+      background: rgba(245, 158, 11, 0.15);
+    }
+    .scope-btn.is-active span { color: #FDE68A; }
+
+    .ballpark-output {
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.11);
+      border: 1px solid rgba(74, 222, 128, 0.4);
+      margin-bottom: 14px;
+    }
+    .ballpark-output .lbl { font-size: 11.5px; font-weight: 800; color: #86EFAC; text-transform: uppercase; }
+    .ballpark-output .price { font-family: var(--font-head); font-size: 26px; font-weight: 900; color: #FFFFFF; margin: 4px 0; }
+    .ballpark-output .note { font-size: 12.5px; color: var(--text-sub); }
+
+    /* Live AI SMS & Chat Concierge Box */
+    .chat-thread {
+      background: #090D16;
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 14px;
+      height: 250px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+    .msg {
+      max-width: 86%;
+      padding: 10px 13px;
+      border-radius: 12px;
+      font-size: 13px;
+      line-height: 1.45;
+    }
+    .msg-ai {
+      align-self: flex-start;
+      background: #1E293B;
+      color: #F8FAFC;
+      border-bottom-left-radius: 4px;
+    }
+    .msg-user {
+      align-self: flex-end;
+      background: #2563EB;
+      color: #FFFFFF;
+      border-bottom-right-radius: 4px;
+    }
+    .msg-meta {
+      display: block;
+      margin-top: 4px;
+      font-size: 10.5px;
+      color: var(--green-bright);
+      font-weight: 700;
+    }
+    .quick-prompts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .prompt-chip {
+      padding: 6px 11px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid var(--border);
+      color: #E2E8F0;
+      font-size: 12px;
+      cursor: pointer;
+    }
+    .prompt-chip:hover { border-color: var(--accent-bright); color: #FFFFFF; }
+    .chat-form {
+      display: flex;
+      gap: 8px;
+    }
+    .chat-form input {
+      flex: 1;
+      min-height: 46px;
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: #090D16;
+      color: #FFFFFF;
+      font-size: 16px;
+    }
+    .chat-form button {
+      padding: 0 18px;
+      border-radius: 10px;
+      border: none;
+      background: var(--accent);
+      color: #090D16;
+      font-weight: 800;
+      cursor: pointer;
+    }
+
+    /* 5-Star Authority Bento */
+    .reviews-sec {
+      padding: 44px 0 56px;
+      border-top: 1px solid var(--border);
+    }
+    .sec-head {
+      text-align: center;
+      max-width: 680px;
+      margin: 0 auto 28px;
+    }
+    .sec-head h3 { font-family: var(--font-head); font-size: 28px; font-weight: 800; margin-bottom: 8px; }
+    .sec-head p { color: var(--text-sub); font-size: 15px; }
+    .reviews-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 16px;
+    }
+    .rev-card {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 20px;
+    }
+    .rev-stars { color: var(--accent-bright); font-size: 15px; margin-bottom: 8px; }
+    .rev-card p { font-size: 13.5px; color: var(--text-sub); margin-bottom: 12px; }
+    .rev-author { font-size: 12.5px; font-weight: 700; color: #FFFFFF; }
+    .rev-author span { color: var(--green-bright); font-weight: 600; margin-left: 6px; }
+
+    /* Sticky Mobile Call/Text/Launch Bar */
+    .sticky-launch-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 80;
+      background: rgba(9, 13, 22, 0.96);
+      backdrop-filter: blur(12px);
+      border-top: 2px solid var(--accent);
+      padding: 10px 16px;
+    }
+    .sticky-launch-inner {
+      max-width: 1180px;
+      margin: 0 auto;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .sticky-copy { font-size: 13px; color: var(--text-sub); }
+    .sticky-copy strong { color: #FFFFFF; }
+
+    @media (max-width: 900px) {
+      .leaks-grid, .client-hero-grid, .two-col-tools, .reviews-grid { grid-template-columns: 1fr; }
+      .client-nav-links { display: none; }
+      .hero-visual-card img { height: 300px; }
+    }
+    @media (max-width: 600px) {
+      .scope-pills { grid-template-columns: 1fr; }
+      .sticky-copy { font-size: 11.5px; }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- ======================================================================
+       DELIVERABLE 03: OWNER 3-LEAK & GOOGLE MAP PACK BREAKDOWN ABOVE MOCK-UP
+       ====================================================================== -->
+  <aside class="owner-audit-shell" aria-label="Custom Smart Site Owner Breakdown">
+    <div class="wrap">
+      <div class="audit-topbar">
+        <div class="audit-badge-group">
+          <span class="audit-pill">⚡ Custom Preview Prepared For <span id="audit-biz-badge">Your Business</span></span>
+          <span class="audit-pill bfcm-audit-pill" id="bfcm-preview-pill">🔥 Black Friday: +1 Full Year AI Agent Included FREE</span>
+        </div>
+        <div class="audit-actions">
+          <a href="/watch.html" id="launch-this-site-top" class="btn-launch-domain">
+            🚀 Launch This Smart Site on My Domain ($0 Setup) →
+          </a>
+        </div>
+      </div>
+
+      <div class="audit-intro">
+        <h1 id="audit-main-heading">3 Revenue Leaks This Smart Site Plugs for Your Shop</h1>
+        <p id="audit-sub-copy">
+          Below is your interactive Smart Site preview. Tap the ballpark estimator and live 3-second AI concierge below to test how homeowners &amp; local buyers experience your brand.
+        </p>
+      </div>
+
+      <div class="leaks-grid">
+        <div class="leak-card">
+          <div class="leak-tag">LEAK 01 • QUOTE FRICTION</div>
+          <h2 id="leak-1-title">Static Brochure vs. Instant Estimator</h2>
+          <p id="leak-1-desc">Most local websites force mobile visitors into a dead contact form with zero ballpark guidance, sending 65%+ of ready buyers back to Google.</p>
+          <div class="leak-fix">✓ Plugged Below: Interactive 30-Sec Project Estimator</div>
+        </div>
+        <div class="leak-card">
+          <div class="leak-tag">LEAK 02 • MISSED CALLS</div>
+          <h2 id="leak-2-title">Job-Site &amp; After-Hours Voicemail Loss</h2>
+          <p id="leak-2-desc">When you're with a customer or on a job site, callers hang up on voicemail and hire the first competitor down the road who answers.</p>
+          <div class="leak-fix">✓ Plugged Below: 3-Second Missed-Call AI Text Rescue</div>
+        </div>
+        <div class="leak-card">
+          <div class="leak-tag">LEAK 03 • GOOGLE MAP PACK</div>
+          <h2 id="leak-3-title">Inconsistent 5-Star Review Velocity</h2>
+          <p id="leak-3-desc">Happy customers intend to leave a review, but forget by dinner without an automatic 1-tap text link right after the job wraps.</p>
+          <div class="leak-fix">✓ Plugged Below: Automated 1-Tap 5-Star Review Engine</div>
+        </div>
+      </div>
+    </div>
+  </aside>
+
+  <!-- Simulated Browser Frame Header -->
+  <div class="mockup-browser-bar" aria-hidden="true">
+    <div class="browser-dots"><span></span><span></span><span></span></div>
+    <div class="browser-domain-pill" id="preview-domain-bar">yourbusiness.com • 24/7 Tiberius AI Smart Site Active</div>
+    <div>★ 5.0 Local Authority Architecture</div>
+  </div>
+
+  <!-- ======================================================================
+       DELIVERABLE 01 & 02: WORKING PERSONALIZED CLIENT SMART SITE
+       ====================================================================== -->
+  <header class="client-nav">
+    <div class="wrap client-nav-inner">
+      <a href="#top" class="client-brand">
+        <div class="client-monogram" id="client-monogram">CR</div>
+        <div class="client-brand-text">
+          <strong id="client-nav-name">Your Business</strong>
+          <span id="client-nav-area">Serving New Braunfels &amp; Surrounding Areas</span>
+        </div>
+      </a>
+      <nav class="client-nav-links" aria-label="Client Preview Navigation">
+        <a href="#estimator">Instant Ballpark</a>
+        <a href="#ai-concierge">3-Sec AI Concierge</a>
+        <a href="#reviews">Verified Reviews</a>
+      </nav>
+      <div class="client-nav-ctas">
+        <a href="#ai-concierge" class="btn-outline-gold" id="client-phone-btn">📲 24/7 Text Line</a>
+        <a href="#estimator" class="btn-solid-gold">Instant Quote →</a>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="client-hero">
+      <div class="wrap client-hero-grid">
+        <div>
+          <div class="hero-loc-pill">
+            <span>★ 5.0 RATED LOCAL PROS</span>
+            <span>•</span>
+            <span id="hero-city-badge">NEW BRAUNFELS &amp; HILL COUNTRY</span>
+          </div>
+          <h2 id="client-hero-h2">
+            Trusted <span class="gold" id="client-hero-trade">Custom Remodeling</span> Built Right the First Time.
+          </h2>
+          <p class="lead" id="client-hero-lead">
+            Get an instant ballpark estimate in 30 seconds or text our team 24/7—even if we're out on a job site, you get an answer in 3 seconds flat.
+          </p>
+          <div class="hero-btn-row">
+            <a href="#estimator" class="btn-hero-primary">Calculate Instant Ballpark →</a>
+            <a href="#ai-concierge" class="btn-hero-secondary">💬 Test 3-Sec AI Text Concierge</a>
+          </div>
+          <div class="trust-strip">
+            <span><strong>✓</strong> Licensed &amp; Insured</span>
+            <span><strong>✓</strong> 3-Second SMS Response</span>
+            <span><strong>✓</strong> Upfront Scope &amp; Pricing</span>
+          </div>
+        </div>
+
+        <div class="hero-visual-card">
+          <img src="/demos/remodel-1.webp" alt="Custom Smart Site Visual Preview" id="client-hero-img" />
+          <div class="hero-visual-float">
+            <div>
+              <strong>⚡ 3-Second Missed-Call Rescue Active</strong>
+              <span id="hero-float-sub">Auto-texts missed callers &amp; books estimates to your cell</span>
+            </div>
+            <span>24/7 LIVE</span>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="interactive-grid-sec" id="estimator">
+      <div class="wrap two-col-tools">
+        <!-- Interactive Ballpark Estimator -->
+        <div class="tool-card">
+          <div>
+            <div class="tool-kicker">INTERACTIVE DELIVERABLE 01 • INSTANT BALLPARK</div>
+            <h3 id="est-heading">Tap a Scope to Preview Your Ballpark Estimator</h3>
+            <p class="sub">Filters out tire-kickers and captures high-intent mobile leads before they call a competitor.</p>
+            <div class="scope-pills" id="scope-pills-container"></div>
+          </div>
+          <div>
+            <div class="ballpark-output">
+              <div class="lbl" id="est-selected-label">ESTIMATED PROJECT RANGE</div>
+              <div class="price" id="est-price-range">$28,000 – $54,000</div>
+              <div class="note" id="est-timeline-note">Includes consultation, transparent written scope &amp; priority scheduling.</div>
+            </div>
+            <a href="#ai-concierge" class="btn-solid-gold" style="display:block;text-align:center;padding:13px;">
+              Lock In Exact Quote by Text in 60 Seconds →
+            </a>
+          </div>
+        </div>
+
+        <!-- Live Interactive 3-Second AI Text & Missed-Call Concierge -->
+        <div class="tool-card" id="ai-concierge">
+          <div>
+            <div class="tool-kicker">INTERACTIVE DELIVERABLE 02 • TEST IT LIVE</div>
+            <h3 id="concierge-heading">Test Your 24/7 AI Receptionist &amp; Missed-Call Text</h3>
+            <p class="sub">Tap a sample customer question or type your own below to see how your Smart Site replies in 3 seconds:</p>
+
+            <div class="chat-thread" id="preview-chat-thread" role="log" aria-live="polite"></div>
+
+            <div class="quick-prompts" id="quick-prompts-row"></div>
+          </div>
+
+          <form class="chat-form" id="preview-chat-form">
+            <label for="preview-chat-input" class="visually-hidden">Ask a sample customer question</label>
+            <input
+              type="text"
+              id="preview-chat-input"
+              name="message"
+              placeholder="Ask a customer question (e.g. Free this week for an estimate?)"
+              autocomplete="off"
+            />
+            <button type="submit">Send</button>
+          </form>
+        </div>
+      </div>
+    </section>
+
+    <section class="reviews-sec" id="reviews">
+      <div class="wrap">
+        <div class="sec-head">
+          <div class="tool-kicker">AUTOMATED 5-STAR GOOGLE REVIEW ENGINE</div>
+          <h3 id="reviews-heading">Why Neighbors Choose Us First</h3>
+          <p>Every completed job triggers a polite 1-tap Google review text automatically—stacking verified 5-star proof right on your site.</p>
+        </div>
+        <div class="reviews-grid" id="reviews-grid"></div>
+      </div>
+    </section>
+  </main>
+
+  <div class="sticky-launch-bar">
+    <div class="sticky-launch-inner">
+      <div class="sticky-copy">
+        Love how <strong id="sticky-biz-name">your business</strong> looks on a Smart Site? Launch on your domain in 7 days (<strong>$0 Setup • $297/mo Rent-to-Own</strong>).
+      </div>
+      <a href="/watch.html" id="launch-this-site-bottom" class="btn-launch-domain">
+        Claim This Site ($0 Setup) →
+      </a>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const params = new URLSearchParams(window.location.search);
+      const rawBiz = (params.get('biz') || params.get('business') || 'Your Local Business').trim();
+      const cleanBiz = rawBiz.replace(/^https?:\/\//i, '').replace(/\/.*$/, '').trim() || 'Your Local Business';
+      const city = (params.get('city') || 'New Braunfels & Hill Country').trim();
+      const tradeParam = (params.get('trade') || params.get('industry') || '').toLowerCase();
+      const phone = (params.get('phone') || '').trim();
+      const email = (params.get('email') || '').trim();
+      const customSvcs = (params.get('svcs') || '').split('|').map(s => s.trim()).filter(Boolean);
+
+      // Hide Black Friday badge automatically after Nov 30, 2026 11:59:59 PM CT
+      const bfcmPill = document.getElementById('bfcm-preview-pill');
+      if (bfcmPill && (params.get('bfcm') === 'expired' || Date.now() > Date.parse('2026-11-30T23:59:59-06:00'))) {
+        bfcmPill.hidden = true;
+      }
+
+      const VERTICALS = {
+        roofing: {
+          tradeHeadline: 'Roofing & Storm Restoration',
+          lead: `Fast photo-verified roof inspections, leak repairs, and full replacements across ${city}—backed by 3-second text response when storms hit.`,
+          img: '/demos/roofing-1.webp',
+          scopes: [
+            { name: 'Full Roof Replacement', sub: 'Architectural Shingle / Metal', range: '$11,500 – $22,000', note: 'Includes drone/ ridge inspection, ice & water shield, and full cleanup.' },
+            { name: 'Hail & Storm Inspection', sub: 'Insurance Photo Documentation', range: '$0 Free Inspection', note: 'Full photo report texted to your phone within 24 hours.' },
+            { name: 'Active Roof Leak Repair', sub: 'Flashing, Pipe Boots & Valleys', range: '$650 – $2,100', note: 'Same-week priority dispatch before the next rain.' },
+            { name: 'Seamless Gutters & Trim', sub: 'Heavy-Gauge Aluminum', range: '$1,800 – $4,400', note: 'Custom-fit on site with color-matched downspouts.' }
+          ],
+          prompts: ['How fast can you inspect hail damage?', 'Do you install standing-seam metal?', 'Can I text photos of a roof leak?'],
+          reviews: [
+            { q: 'Texted back 3 seconds after I called during a storm, inspected the next morning, and left our driveway spotless.', a: 'Mark R. • Verified Local Homeowner' },
+            { q: 'Straightforward quote with zero pressure. Crew finished the whole roof in one day.', a: 'Sarah T. • Google 5.0★ Review' },
+            { q: 'Having photo updates texted straight to my phone made the whole project effortless.', a: 'David K. • Google 5.0★ Review' }
+          ]
+        },
+        hvac: {
+          tradeHeadline: 'Heating, Cooling & Plumbing Dispatch',
+          lead: `24/7 priority AC, heating, and plumbing service across ${city}. Miss our call while we're in an attic? Our AI texts you back in 3 seconds flat.`,
+          img: '/demos/pest-control.webp',
+          scopes: [
+            { name: 'AC Not Blowing Cold', sub: 'Same-Day Diagnostic & Repair', range: '$89 – $485', note: 'Diagnostic waived with approved repair • Upfront flat-rate menu.' },
+            { name: 'High-Efficiency System Swap', sub: 'Complete SEER2 Install', range: '$7,800 – $14,500', note: 'Includes 10-year parts warranty & low-monthly financing options.' },
+            { name: 'Water Heater Replacement', sub: 'Tank & Tankless Upgrades', range: '$1,650 – $4,200', note: 'Installed same-day with haul-away included.' },
+            { name: 'Seasonal Tune-Up & Drain', sub: 'Preventative Maintenance', range: '$129 Tune-Up', note: 'Keeps your system running strong before peak Texas heat.' }
+          ],
+          prompts: ['AC stopped cooling—any openings today?', 'How much for a new water heater?', 'Do you service commercial units?'],
+          reviews: [
+            { q: 'Called at 6:15 PM when our AC died—got an instant text reply and had a tech out first thing in the morning.', a: 'Jason M. • Google 5.0★ Review' },
+            { q: 'Honest diagnosis instead of pushing a whole new unit. Lifesavers!', a: 'Elena V. • Verified Local Homeowner' },
+            { q: 'Loved booking right by text without playing phone tag all afternoon.', a: 'Chris B. • Google 5.0★ Review' }
+          ]
+        },
+        pro: {
+          tradeHeadline: 'Advisory, Lending & Client Strategy',
+          lead: `Clear numbers, fast scenario answers, and zero phone tag across ${city}. Get an instant ballpark scenario or book a 15-minute strategy call by text.`,
+          img: '/demos/pro-services.webp',
+          scopes: [
+            { name: '15-Min Strategy / Rate Review', sub: 'Zero-Obligation Breakdown', range: '$0 Consultation', note: 'Side-by-side numbers texted & emailed before you commit.' },
+            { name: 'Full Business / Tax Package', sub: 'Year-Round Advisory', range: 'Custom Flat Monthly', note: 'Proactive quarterly planning with zero surprise hourly bills.' },
+            { name: 'Fast Pre-Approval / Scenario', sub: 'Same-Day Turnaround', range: 'Under 2 Hours', note: 'Upload docs securely from your phone in 3 minutes.' },
+            { name: 'Priority Client Onboarding', sub: 'Dedicated Local Team', range: '7-Day Setup', note: 'Direct text access whenever time-sensitive questions pop up.' }
+          ],
+          prompts: ['Can we run a quick numbers scenario?', 'Do you have 15 mins Thursday?', 'What documents do I need to start?'],
+          reviews: [
+            { q: 'Replied to my inquiry in seconds after hours and had clear numbers ready before lunch the next day.', a: ' Lauren H. • Google 5.0★ Review' },
+            { q: 'Finally a local firm that communicates clearly by text and email instead of making you wait days.', a: ' Greg S. • Verified Local Client' },
+            { q: 'Smooth, modern process from start to finish. Highly recommend.', a: ' Amanda P. • Google 5.0★ Review' }
+          ]
+        },
+        shop: {
+          tradeHeadline: 'Local Favorites, Catering & Custom Orders',
+          lead: `Skip the phone wait—order catering, custom packages, or check today's availability in ${city} with instant 3-second SMS confirmation.`,
+          img: '/demos/local-cafe.webp',
+          scopes: [
+            { name: 'Office & Event Catering', sub: 'Feeds 15–100+ Guests', range: '$185 – $950+', note: 'Hot, on-time setup with plates, utensils & custom labels.' },
+            { name: 'Custom Group / VIP Order', sub: 'Prepared Fresh to Spec', range: '$65 – $280', note: 'Locked in by text so your order is hot & waiting at pickup.' },
+            { name: 'Weekend Family Pack', sub: 'Crowd-Pleaser Bundle', range: '$48 – $110', note: 'Skip the line with reserved counter pickup.' },
+            { name: 'Private Event Inquiry', sub: 'Custom Menu & Dates', range: 'Fast SMS Quote', note: 'Check open dates in seconds right from your phone.' }
+          ],
+          prompts: ['Can you cater 25 people Friday morning?', 'What are your hours tomorrow?', 'Can I reserve a custom pickup order?'],
+          reviews: [
+            { q: 'Ordered catering for 30 people right by text while our team was in a meeting—easiest order ever!', a: ' Rachel W. • Google 5.0★ Review' },
+            { q: 'Always fresh, friendly, and the text pickup updates are awesome.', a: ' Tyler D. • Verified Local Regular' },
+            { q: 'Best spot in town—they make big custom orders completely stress-free.', a: ' Monica L. • Google 5.0★ Review' }
+          ]
+        },
+        remodel: {
+          tradeHeadline: 'Custom Remodeling & Craftsmanship',
+          lead: `Turnkey kitchens, baths, additions, and exterior upgrades across ${city}—engineered with clear timelines, upfront ballparks, and 3-second text updates.`,
+          img: '/demos/remodel-1.webp',
+          scopes: [
+            { name: 'Kitchen Modernization', sub: 'Custom Cabinetry, Quartz & Layout', range: '$38,000 – $78,000', note: 'Typical build window: 5–8 weeks with daily clean-site guarantee.' },
+            { name: 'Master Bath Sanctuary', sub: 'Frameless Glass, Tile & Custom Vanity', range: '$24,000 – $48,000', note: 'Turnkey plumbing, waterproofing, lighting & fixture package.' },
+            { name: 'Covered Patio & Outdoor', sub: 'Cedar Tongue-and-Groove + Masonry', range: '$22,000 – $55,000', note: 'Engineered for Texas heat with integrated fans & lighting.' },
+            { name: 'Whole-Home / Addition', sub: 'Design-Build Structural Scope', range: '$85,000 – $220,000+', note: 'Fixed-milestone schedule with 3D layout walkthrough.' }
+          ],
+          prompts: ['How soon can you quote a kitchen remodel?', 'Do you build covered patios?', 'Can I text photos of my current space?'],
+          reviews: [
+            { q: 'Missed my call while on a job site, their Smart Site texted in 3 seconds, I sent two kitchen photos, and we booked Thursday at 2 PM!', a: ' Brian C. • Google 5.0★ Review' },
+            { q: 'Clear milestones, spotless crew, and zero surprise change orders.', a: ' Michelle G. • Verified Homeowner' },
+            { q: 'Our covered patio and master bath turned out better than we imagined.', a: ' Kevin & Laura M. • Google 5.0★ Review' }
+          ]
+        }
+      };
+
+      let vKey = 'remodel';
+      const bizSignal = `${cleanBiz.toLowerCase()} ${customSvcs.join(' ').toLowerCase()}`;
+      const explicitTradeKey = VERTICALS[tradeParam] ? tradeParam : '';
+      const cleanTradeBucket = tradeParam.replace(/\(.*?\)/g, ' ');
+
+      if (explicitTradeKey) {
+        vKey = explicitTradeKey;
+      } else if (/remodel|kitchen|bath|deck|patio|cabinet|custom home|builder|construct|paint|concrete|floor|mason|tile/.test(bizSignal)) {
+        vKey = 'remodel';
+      } else if (/roof|gutter|siding|storm|hail|shingle|tree|fence/.test(bizSignal)) {
+        vKey = 'roofing';
+      } else if (/hvac|plumb|air|heat|cool|\bac\b|elec|pest|garage|drain|septic/.test(bizSignal)) {
+        vKey = 'hvac';
+      } else if (/medspa|salon|barber|spa|gym|fit|yoga|pilates|cafe|bakery|coffee|bbq|taco|pizza|restaur|bistro|retail|boutique/.test(bizSignal)) {
+        vKey = 'shop';
+      } else if (/mortgage|loan|lending|cpa|account|tax|law|legal|attorney|real estate|realtor|insur|dent|ortho|clinic|chiro|wealth|advisor/.test(bizSignal)) {
+        vKey = 'pro';
+      } else if (/food|coffee|bakery|retail|wellness|medspa|salon|fitness/.test(tradeParam)) {
+        vKey = 'shop';
+      } else if (/professional|mortgage|cpa|legal|real estate/.test(cleanTradeBucket)) {
+        vKey = 'pro';
+      } else if (/roof|storm|gutter/.test(cleanTradeBucket)) {
+        vKey = 'roofing';
+      } else if (/hvac|plumb|air|elec|pest/.test(cleanTradeBucket)) {
+        vKey = 'hvac';
+      }
+
+      const cfg = VERTICALS[vKey];
+      if (customSvcs.length >= 2) {
+        customSvcs.slice(0, 4).forEach((sv, idx) => {
+          if (cfg.scopes[idx]) cfg.scopes[idx].name = sv.slice(0, 42);
+        });
+      }
+
+      const initials = cleanBiz
+        .split(/\s+/)
+        .filter(Boolean)
+        .slice(0, 2)
+        .map(w => w[0].toUpperCase())
+        .join('') || 'TB';
+      const slugDomain = cleanBiz.toLowerCase().replace(/[^a-z0-9]/g, '') + '.com';
+
+      document.getElementById('page-doc-title').textContent = `${cleanBiz} — Custom AI Smart Site Preview ($0) | Tiberius AI`;
+      document.getElementById('audit-biz-badge').textContent = cleanBiz;
+      document.getElementById('audit-main-heading').textContent = `3 Revenue Leaks This Smart Site Plugs for ${cleanBiz}`;
+      document.getElementById('preview-domain-bar').textContent = `${slugDomain} • 24/7 Tiberius AI Smart Site Active`;
+      document.getElementById('client-monogram').textContent = initials;
+      document.getElementById('client-nav-name').textContent = cleanBiz;
+      document.getElementById('client-nav-area').textContent = `Serving ${city}`;
+      document.getElementById('hero-city-badge').textContent = city.toUpperCase();
+      document.getElementById('client-hero-trade').textContent = cfg.tradeHeadline;
+      document.getElementById('client-hero-lead').textContent = cfg.lead;
+      document.getElementById('client-hero-img').src = cfg.img;
+      document.getElementById('sticky-biz-name').textContent = cleanBiz;
+      document.getElementById('reviews-heading').textContent = `Why ${city} Neighbors Choose ${cleanBiz}`;
+
+      if (phone) {
+        const phoneBtn = document.getElementById('client-phone-btn');
+        phoneBtn.textContent = `📞 ${phone}`;
+        phoneBtn.href = `tel:${phone.replace(/[^\d+]/g, '')}`;
+      }
+
+      // Wire Checkout / Watch links with prefilled business context
+      const watchQs = new URLSearchParams();
+      watchQs.set('business', cleanBiz);
+      if (phone) watchQs.set('phone', phone);
+      if (email) watchQs.set('email', email);
+      watchQs.set('plan', '$297/mo 12-Month Rent-to-Own');
+      const launchHref = `/watch.html?${watchQs.toString()}#pricing`;
+      document.getElementById('launch-this-site-top').href = launchHref;
+      document.getElementById('launch-this-site-bottom').href = launchHref;
+
+      // Render Interactive Scope Estimator
+      const scopesEl = document.getElementById('scope-pills-container');
+      const selLbl = document.getElementById('est-selected-label');
+      const priceEl = document.getElementById('est-price-range');
+      const noteEl = document.getElementById('est-timeline-note');
+
+      function selectScope(idx) {
+        const sc = cfg.scopes[idx] || cfg.scopes[0];
+        [...scopesEl.children].forEach((b, i) => b.classList.toggle('is-active', i === idx));
+        selLbl.textContent = `BALLPARK FOR: ${sc.name.toUpperCase()}`;
+        priceEl.textContent = sc.range;
+        noteEl.textContent = sc.note;
+      }
+
+      cfg.scopes.forEach((sc, idx) => {
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'scope-btn' + (idx === 0 ? ' is-active' : '');
+        const st = document.createElement('strong');
+        st.textContent = sc.name;
+        const sp = document.createElement('span');
+        sp.textContent = sc.sub;
+        btn.appendChild(st);
+        btn.appendChild(sp);
+        btn.addEventListener('click', () => selectScope(idx));
+        scopesEl.appendChild(btn);
+      });
+      selectScope(0);
+
+      // Render Live AI Concierge Simulator
+      const chatThread = document.getElementById('preview-chat-thread');
+      function appendBubble(role, text, meta) {
+        const div = document.createElement('div');
+        div.className = 'msg ' + (role === 'ai' ? 'msg-ai' : 'msg-user');
+        div.textContent = text;
+        if (meta) {
+          const m = document.createElement('span');
+          m.className = 'msg-meta';
+          m.textContent = meta;
+          div.appendChild(m);
+        }
+        chatThread.appendChild(div);
+        chatThread.scrollTop = chatThread.scrollHeight;
+      }
+
+      appendBubble(
+        'ai',
+        `Hi there! Sorry we missed your call at ${cleanBiz} while helping a client. Looking for a quick ballpark or want to grab an estimate slot this week?`,
+        '⚡ Auto-Text Fired in 2.4s'
+      );
+
+      function replyAsConcierge(q) {
+        appendBubble('user', q);
+        setTimeout(() => {
+          let ans = `Great question! At ${cleanBiz}, we serve ${city} with fast turnaround and upfront written quotes. What's the best address or photo of your project so we can lock in a time on our owner's calendar?`;
+          if (/photo|leak|damage/i.test(q)) {
+            ans = `Yes! Text 1–2 quick photos right here and ${cleanBiz}'s team will review them and send back a ballpark + priority slot today.`;
+          } else if (/soon|week|today|open|thursday|friday/i.test(q)) {
+            ans = `We have two estimate windows open in ${city}—tomorrow at 10:30 AM or Thursday at 2:00 PM. Want me to lock one in on ${cleanBiz}'s schedule for you?`;
+          } else if (/much|price|cost|ballpark|scenario|cater/i.test(q)) {
+            ans = `For ${cfg.scopes[0].name.toLowerCase()}, most projects run ${cfg.scopes[0].range}. Share a quick detail or address and we'll confirm exact numbers for you!`;
+          }
+          appendBubble('ai', ans, '⚡ Instant 24/7 AI Concierge Reply');
+        }, 420);
+      }
+
+      const promptsRow = document.getElementById('quick-prompts-row');
+      cfg.prompts.forEach(p => {
+        const chip = document.createElement('button');
+        chip.type = 'button';
+        chip.className = 'prompt-chip';
+        chip.textContent = p;
+        chip.addEventListener('click', () => replyAsConcierge(p));
+        promptsRow.appendChild(chip);
+      });
+
+      document.getElementById('preview-chat-form').addEventListener('submit', function (e) {
+        e.preventDefault();
+        const inp = document.getElementById('preview-chat-input');
+        const val = inp.value.trim();
+        if (!val) return;
+        inp.value = '';
+        replyAsConcierge(val);
+      });
+
+      // Render Verified Reviews
+      const revGrid = document.getElementById('reviews-grid');
+      cfg.reviews.forEach(rv => {
+        const card = document.createElement('div');
+        card.className = 'rev-card';
+        const stars = document.createElement('div');
+        stars.className = 'rev-stars';
+        stars.textContent = '★★★★★';
+        const p = document.createElement('p');
+        p.textContent = `"${rv.q}"`;
+        const au = document.createElement('div');
+        au.className = 'rev-author';
+        au.textContent = rv.a;
+        card.appendChild(stars);
+        card.appendChild(p);
+        card.appendChild(au);
+        revGrid.appendChild(card);
+      });
+    })();
+  </script>
+</body>
+</html>

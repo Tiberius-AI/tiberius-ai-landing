@@ -33,6 +33,12 @@ module.exports = async function handler(req, res) {
 
   if (req.method === 'GET') {
     const sessionClaims = extractSessionFromRequest(req);
+    if (sessionClaims && (sessionClaims.magicToken || sessionClaims.email)) {
+      await ensureCloudAccountsSynced({
+        token: sessionClaims.magicToken,
+        identifier: sessionClaims.email
+      });
+    }
     const hydrated = sessionClaims ? hydrateAccountFromSession(sessionClaims) : null;
     if (!hydrated) {
       return res.status(200).json({

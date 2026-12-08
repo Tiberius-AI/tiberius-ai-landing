@@ -1,2 +1,7 @@
 tests/
 .vercel/
+dist/
+node_modules/
+.env*
+db/.recon.sqlite*
+db/.recon-store.json

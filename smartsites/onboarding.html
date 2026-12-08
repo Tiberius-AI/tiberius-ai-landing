@@ -1,0 +1,630 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>2-Minute Smart Site Build Kickoff | Tiberius Smart Sites™</title>
+  <meta name="description" content="Complete your 2-minute Tiberius Smart Sites™ post-checkout build kickoff: auto-scan your existing website, confirm your services and service area, and lock in your 7-day preview &amp; login delivery." />
+  <meta name="robots" content="noindex,nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:ital,wght@0,400;0,500;0,600;0,700;0,800;0,900;1,700;1,800;1,900&amp;family=Plus+Jakarta+Sans:ital,wght@0,500;0,600;0,700;0,800;1,700;1,800&amp;display=swap" rel="stylesheet" />
+  <link rel="icon" type="image/png" href="/images/logo4.png" />
+  <link rel="stylesheet" href="/styles.css" />
+  <style>
+    .kickoff-hero-section {
+      padding: 44px 0 28px;
+      position: relative;
+    }
+    .kickoff-confirmed-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 8px;
+      padding: 6px 16px;
+      border-radius: 999px;
+      background: rgba(34, 197, 94, 0.16);
+      border: 1px solid rgba(74, 222, 128, 0.45);
+      color: #86EFAC;
+      font-size: 12px;
+      font-weight: 800;
+      letter-spacing: 0.04em;
+      margin-bottom: 16px;
+    }
+    .kickoff-autoscan-box {
+      background: rgba(15, 23, 42, 0.92);
+      border: 1.5px solid rgba(245, 158, 11, 0.42);
+      border-radius: 16px;
+      padding: 20px 22px;
+      margin-bottom: 26px;
+    }
+    .kickoff-autoscan-header {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    .kickoff-autoscan-header strong {
+      color: #FBBF24;
+      font-size: 14px;
+      font-weight: 800;
+    }
+    .kickoff-scan-pill {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: rgba(59, 130, 246, 0.16);
+      border: 1px solid rgba(96, 165, 250, 0.4);
+      color: #93C5FD;
+      font-size: 11.5px;
+      font-weight: 700;
+    }
+    .kickoff-scan-pill.is-done {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: rgba(74, 222, 128, 0.45);
+      color: #86EFAC;
+    }
+    .kickoff-autoscan-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: stretch;
+    }
+    .kickoff-autoscan-row input {
+      flex: 1 1 280px;
+      min-height: 48px;
+      padding: 12px 14px;
+      border-radius: 10px;
+      background: #07090E;
+      border: 1.5px solid rgba(255, 255, 255, 0.18);
+      color: #FFFFFF;
+      font-size: 15px;
+    }
+    .kickoff-scan-btn {
+      min-height: 48px;
+      padding: 12px 20px;
+      border-radius: 10px;
+      background: linear-gradient(135deg, #F59E0B 0%, #D97706 100%);
+      color: #07090E;
+      font-weight: 800;
+      font-size: 14px;
+      border: none;
+      cursor: pointer;
+      white-space: nowrap;
+      transition: transform 0.15s ease, filter 0.15s ease;
+    }
+    .kickoff-scan-btn:hover {
+      filter: brightness(1.06);
+      transform: translateY(-1px);
+    }
+    .kickoff-no-site-btn {
+      margin-top: 10px;
+      background: transparent;
+      border: none;
+      color: #94A3B8;
+      font-size: 12.5px;
+      font-weight: 600;
+      text-decoration: underline;
+      cursor: pointer;
+      padding: 4px 0;
+    }
+    .kickoff-no-site-btn:hover {
+      color: #FFFFFF;
+    }
+    .kickoff-login-callout {
+      margin-top: 18px;
+      padding: 16px 18px;
+      border-radius: 12px;
+      background: rgba(22, 163, 74, 0.12);
+      border: 1px solid rgba(74, 222, 128, 0.38);
+      color: #E2E8F0;
+      font-size: 13.5px;
+      line-height: 1.6;
+      text-align: left;
+    }
+    .kickoff-login-callout strong {
+      color: #86EFAC;
+      display: block;
+      margin-bottom: 4px;
+      font-size: 14px;
+    }
+    .kickoff-receipt-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-top: 16px;
+    }
+    .kickoff-receipt-pill {
+      padding: 7px 13px;
+      border-radius: 8px;
+      background: rgba(15, 23, 42, 0.85);
+      border: 1px solid rgba(74, 222, 128, 0.35);
+      color: #86EFAC;
+      font-size: 12.5px;
+      font-weight: 700;
+    }
+    .text-quick-pill {
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+    }
+  </style>
+</head>
+<body class="watch-page-body">
+  <header class="site-header">
+    <div class="container header-inner">
+      <a href="/smartsites" class="brand-logo" aria-label="Tiberius Smart Sites Home">
+        <img
+          src="/images/logo4.png?v=white"
+          onerror="this.onerror=null;this.src='/recon/images/logo4.png?v=white';"
+          alt="Tiberius AI: The Bad Boys of AI."
+          class="brand-logo-img"
+        />
+      </a>
+
+      <div class="header-controls">
+        <nav class="header-nav" aria-label="Kickoff Navigation">
+          <a href="#kickoff-intake-card" class="header-link">2-Min Build Kickoff</a>
+          <a href="#launch-roadmap" class="header-link">7-Day Launch &amp; Login</a>
+          <a href="#text-us-support" class="header-link">Text Build Team 24/7</a>
+        </nav>
+        <a href="#kickoff-intake-card" class="header-cta-btn">
+          Complete 2-Min Kickoff ↓
+        </a>
+      </div>
+    </div>
+  </header>
+
+  <main>
+    <!-- Top Confirmation Marquee Strip -->
+    <div class="watch-top-alert-banner" role="status" aria-live="polite" style="padding: 11px 16px; text-align: center;">
+      <span class="live-dot" aria-hidden="true" style="display:inline-block; vertical-align:middle; margin-right:6px;"></span>
+      <span class="watch-top-alert-copy" style="font-size: 13.5px;">
+        🎉 <strong>Stripe Checkout Confirmed!</strong> Complete your 2-minute Build Kickoff below — zero passwords or tech homework needed today.
+      </span>
+    </div>
+
+    <!-- Hero & 3-Step 7-Day Roadmap -->
+    <section class="kickoff-hero-section" id="launch-roadmap">
+      <div class="hero-ambient-glow" aria-hidden="true"></div>
+      <div class="container watch-hero-container" style="text-align: center;">
+        <div class="kickoff-confirmed-pill" id="ss-confirmed-plan-pill">
+          <span>✓</span>
+          <span id="ss-confirmed-plan-badge">7-DAY SMART SITE BUILD SLOT LOCKED IN • 30-DAY 100% MONEY-BACK GUARANTEE</span>
+        </div>
+
+        <h1 class="section-title watch-page-title">
+          Welcome Aboard! Let’s Kick Off Your <span class="text-gold">7-Day Custom Smart Site Build</span>
+        </h1>
+        <p class="section-subtitle watch-page-subtitle" style="max-width: 780px; margin: 0 auto 32px;">
+          Auto-scan your current website (or share a few quick details below) in under 2 minutes. Our Texas build team handles 100% of the design, copywriting, photo calculator, and texting setup — then sends your <strong>private live preview link + Smart Site login credentials</strong> by <strong class="text-gold" id="ss-hero-target-date">Day 7</strong>.
+        </p>
+
+        <div class="onboarding-bridge-grid" style="text-align: left; margin-bottom: 18px;">
+          <div class="onboarding-step-card" data-step-num="01">
+            <div class="onboarding-step-badge"><span class="step-stamp">STEP 01</span><span class="step-timing">RIGHT NOW (2 MIN)</span></div>
+            <h3>Auto-Scan &amp; Build Kickoff</h3>
+            <p>Enter your current website/Google link and confirm your services, service area, and booking hours below. Zero logins or tech setup required today.</p>
+          </div>
+
+          <div class="onboarding-step-card" data-step-num="02">
+            <div class="onboarding-step-badge"><span class="step-stamp">STEP 02</span><span class="step-timing">DAYS 2–5</span></div>
+            <h3>Custom Build &amp; AI Training</h3>
+            <p>Our Texas engineers build your custom Smart Site, ballpark/photo quote calculator, dedicated 3-second missed-call text line, and 5-star review engine.</p>
+          </div>
+
+          <div class="onboarding-step-card" data-step-num="03">
+            <div class="onboarding-step-badge"><span class="step-stamp">STEP 03</span><span class="step-timing">DAY 7 PREVIEW + LOGIN</span></div>
+            <h3>Review by Text &amp; Receive Login</h3>
+            <p>We text &amp; email your private live preview link <strong>plus your first-time Smart Site Conversation Room login</strong> so you can approve tweaks and go live.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Main 2-Minute Kickoff Intake Card -->
+    <section class="watch-pricing-section" id="kickoff-intake-card" style="padding-top: 8px;">
+      <div class="container">
+        <div class="gp-survey-card">
+          <div class="gp-survey-top-header">
+            <span class="eyebrow-tag">
+              <span class="eyebrow-kicker">STEP 1 OF 1</span>
+              <span class="eyebrow-sep" aria-hidden="true">◆</span>
+              <span class="eyebrow-sub">2-MINUTE SMART SITE BUILD BRIEF</span>
+            </span>
+            <h2>Tell Our Texas Build Team About <span class="text-gold" id="ss-header-biz-name">Your Business</span></h2>
+            <p>
+              Already have a website? Run the optional 1-click Auto-Scanner first to pre-fill your services and brand details automatically, then review and submit below.
+            </p>
+          </div>
+
+          <!-- Revealed After Submission -->
+          <div class="gp-survey-success-panel" id="ss-kickoff-success-panel" role="status" aria-live="polite" hidden>
+            <span class="gp-survey-success-badge" id="ss-success-ticket-badge">✓ BUILD BRIEF RECEIVED • 7-DAY BUILD IN PROGRESS</span>
+            <h3 id="ss-success-headline">Awesome! Our Texas Team Is Building Your Custom Smart Site.</h3>
+            <p>
+              We just dispatched a copy of your build brief and launch timeline to <strong id="ss-success-email">your email</strong> and <strong id="ss-success-phone">your mobile phone</strong>.
+            </p>
+
+            <div class="gp-summary-grid">
+              <div class="gp-summary-item">
+                <small>BUSINESS &amp; CONFIRMED PLAN</small>
+                <strong id="ss-success-plan-summary">Tiberius Smart Site</strong>
+              </div>
+              <div class="gp-summary-item">
+                <small>TARGET PREVIEW &amp; LOGIN DATE</small>
+                <strong id="ss-success-launch-date" style="color: #4ADE80;">Within 7 Days</strong>
+              </div>
+              <div class="gp-summary-item">
+                <small>SERVICE AREA</small>
+                <strong id="ss-success-area">Local Service Area</strong>
+              </div>
+              <div class="gp-summary-item">
+                <small>FEATURED SERVICES</small>
+                <strong id="ss-success-services">Custom AI Smart Site</strong>
+              </div>
+            </div>
+
+            <div class="kickoff-login-callout">
+              <strong>🔐 When Do I Receive My First-Time Login?</strong>
+              You don’t need to log into anything while our engineers build your custom site over Days 2–5. As soon as your custom Smart Site, dedicated local texting line, and 3-Pane Lead &amp; Review Conversation Room are ready (by <span id="ss-success-login-date" style="font-weight:700;color:#FFFFFF;">Day 7</span>), we will text and email your <strong>private live preview link + your Smart Site login credentials</strong>. Want to send over job photos or a logo right now? Simply reply to our welcome email or text!
+            </div>
+
+            <div class="kickoff-receipt-pills">
+              <span class="kickoff-receipt-pill" id="ss-email-receipt-pill">✓ Kickoff Receipt Emailed</span>
+              <span class="kickoff-receipt-pill" id="ss-sms-receipt-pill">✓ Confirmation SMS Sent</span>
+            </div>
+          </div>
+
+          <!-- Kickoff Form Wrapper -->
+          <div id="ss-kickoff-form-wrap">
+            <!-- 1-Click Auto-Scanner Bar -->
+            <div class="kickoff-autoscan-box">
+              <div class="kickoff-autoscan-header">
+                <label for="ss-autoscan-url"><strong>🔍 Optional 1-Click Website Auto-Scanner:</strong> Pull your services, phone &amp; logo automatically</label>
+                <span class="kickoff-scan-pill" id="ss-scan-status-pill" role="status" aria-live="polite">⚡ Ready to Auto-Scan</span>
+              </div>
+              <div class="kickoff-autoscan-row">
+                <input
+                  type="url"
+                  id="ss-autoscan-url"
+                  name="autoscanUrl"
+                  autocorrect="off"
+                  autocapitalize="none"
+                  spellcheck="false"
+                  enterkeyhint="go"
+                  placeholder="https://www.yourcurrentwebsite.com"
+                />
+                <button type="button" class="kickoff-scan-btn" id="btn-ss-autoscan">
+                  🔍 Auto-Scan My Website →
+                </button>
+              </div>
+              <button type="button" class="kickoff-no-site-btn" id="btn-ss-no-website">
+                Don’t have a website yet? Click here — we’ll build yours from scratch
+              </button>
+            </div>
+
+            <form id="smartsites-kickoff-form" action="/api/smartsites-kickoff" method="POST">
+              <!-- PART 1: CONTACT & PLAN CONFIRMATION -->
+              <div class="gp-survey-block">
+                <div class="gp-block-header">
+                  <span class="gp-block-step">PART 1 OF 3</span>
+                  <h3>Confirm Your Contact &amp; Ownership Plan</h3>
+                </div>
+
+                <div class="gp-form-grid">
+                  <div class="gp-field">
+                    <label for="ss-name">Your Full Name *</label>
+                    <input
+                      type="text"
+                      id="ss-name"
+                      name="name"
+                      required
+                      autocomplete="name"
+                      enterkeyhint="next"
+                      placeholder="e.g. Jake Callahan"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-business">Business / Company Name *</label>
+                    <input
+                      type="text"
+                      id="ss-business"
+                      name="businessName"
+                      required
+                      autocomplete="organization"
+                      enterkeyhint="next"
+                      placeholder="e.g. Callahan Custom Remodeling"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-phone">Mobile Phone * <span class="gp-hint">(Where we text your Day-7 preview &amp; login)</span></label>
+                    <input
+                      type="tel"
+                      id="ss-phone"
+                      name="phone"
+                      required
+                      autocomplete="tel"
+                      inputmode="tel"
+                      enterkeyhint="next"
+                      placeholder="e.g. (830) 555-0199"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-email">Best Email Address * <span class="gp-hint">(For build updates &amp; login receipt)</span></label>
+                    <input
+                      type="email"
+                      id="ss-email"
+                      name="email"
+                      required
+                      autocomplete="email"
+                      spellcheck="false"
+                      enterkeyhint="next"
+                      placeholder="e.g. jake@callahanremodeling.com"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-industry">Business Category / Trade *</label>
+                    <select id="ss-industry" name="industry" required>
+                      <option value="Home Services & Contracting (Remodel, Roof, Trades)">Home Services &amp; Remodeling (Kitchen, Bath, Custom Builds)</option>
+                      <option value="Roofing, Tree Service & Exterior Trades">Roofing, Tree Service &amp; Exterior Trades</option>
+                      <option value="HVAC, Plumbing & Electrical">HVAC, Plumbing &amp; Electrical</option>
+                      <option value="Professional Services (Mortgage, CPA, Legal, Real Estate)">Professional Services (Mortgage, CPA, Legal, Real Estate)</option>
+                      <option value="Local Storefront, Cafe, Bakery or Restaurant">Local Storefront, Cafe, Bakery or Restaurant</option>
+                      <option value="Medical, Salon, Fitness or Other Local Business">Medical, MedSpa, Salon, Fitness or Other Local Business</option>
+                    </select>
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-plan">Confirmed Stripe Ownership Plan *</label>
+                    <select id="ss-plan" name="planLabel" required>
+                      <option value="12-Month Rent-to-Own ($297/mo)">12-Month Rent-to-Own ($297/mo • Hosting, AI &amp; SMS Included)</option>
+                      <option value="Buy It Outright ($2,400 • 100% Day-1 Ownership)">Buy It Outright ($2,400 • 100% Day-1 Ownership)</option>
+                      <option value="Buy It Outright ($2,400) + $100/mo Web & AI Care Plan">Buy It Outright ($2,400) + $100/mo Web &amp; AI Care Plan</option>
+                      <option value="12-Month Rent-to-Own ($197/mo New Braunfels Neighbor Rate)">NB Neighbor Rate: 12-Month Rent-to-Own ($197/mo)</option>
+                      <option value="Buy It Outright ($1,600 New Braunfels Neighbor Rate • 100% Day-1 Ownership)">NB Neighbor Rate: Buy It Outright ($1,600)</option>
+                    </select>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PART 2: WEBSITE, LOGO, SERVICES & SERVICE AREA -->
+              <div class="gp-survey-block">
+                <div class="gp-block-header">
+                  <span class="gp-block-step">PART 2 OF 3</span>
+                  <h3>Your Services, Service Area &amp; Brand Assets</h3>
+                </div>
+
+                <div class="gp-form-grid">
+                  <div class="gp-field">
+                    <label for="ss-website">Current Website, Google Business Profile, or Facebook Page *</label>
+                    <input
+                      type="text"
+                      id="ss-website"
+                      name="websiteOrGbp"
+                      required
+                      enterkeyhint="next"
+                      placeholder="e.g. https://callahanremodeling.com or 'On Google Maps as Callahan Remodeling'"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-brand-notes">Logo Link or Brand Color Preferences <span class="gp-hint">(Optional)</span></label>
+                    <input
+                      type="text"
+                      id="ss-brand-notes"
+                      name="brandNotes"
+                      enterkeyhint="next"
+                      placeholder="e.g. Pull logo &amp; photos from our current site/FB, or use Navy + Gold"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-service-area">Primary Cities / ZIP Codes You Serve *</label>
+                    <input
+                      type="text"
+                      id="ss-service-area"
+                      name="serviceArea"
+                      required
+                      enterkeyhint="next"
+                      placeholder="e.g. New Braunfels (78130), Seguin, San Marcos (+25 mile radius)"
+                    />
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-business-phone">Main Business Phone Number Setup *</label>
+                    <select id="ss-business-phone" name="businessPhonePreference" required>
+                      <option value="Keep my existing business number & pair 3-sec missed-call AI text line">Keep my existing business phone # &amp; pair 3-sec missed-call text line</option>
+                      <option value="Provide a new dedicated local business phone & texting number">Provide a new dedicated local phone &amp; texting number</option>
+                    </select>
+                  </div>
+
+                  <div class="gp-field gp-field-full">
+                    <label for="ss-services">Top 3–5 Services You Want Customers Booking Most * <span class="gp-hint">(Powers your homepage &amp; AI text concierge)</span></label>
+                    <textarea
+                      id="ss-services"
+                      name="topServices"
+                      required
+                      placeholder="e.g. Kitchen &amp; Master Bath Remodeling, Custom Covered Patios, Whole-Home Renovations..."
+                    ></textarea>
+                  </div>
+                </div>
+              </div>
+
+              <!-- PART 3: PHOTO CALCULATOR & CALENDAR PREFERENCES -->
+              <div class="gp-survey-block">
+                <div class="gp-block-header">
+                  <span class="gp-block-step">PART 3 OF 3</span>
+                  <h3>Quote Calculator &amp; Appointment Preferences</h3>
+                </div>
+
+                <div class="gp-form-grid">
+                  <div class="gp-field">
+                    <label for="ss-pricing-mode">How Should Your Quote Calculator Handle Pricing? *</label>
+                    <select id="ss-pricing-mode" name="pricingMode" required>
+                      <option value="Collect 2–3 project photos & scope details first (don't show public prices)">Collect 2–3 project photos &amp; scope details first (no public prices)</option>
+                      <option value="Show ballpark price ranges to pre-screen budgets & filter tire-kickers">Show ballpark price ranges to pre-screen budgets automatically</option>
+                      <option value="Book discovery calls / consultations directly onto my calendar">Book discovery calls / consultations directly onto my calendar</option>
+                    </select>
+                  </div>
+
+                  <div class="gp-field">
+                    <label for="ss-pricing-notes">Minimum Job Size or Ballpark Notes <span class="gp-hint">(Optional)</span></label>
+                    <input
+                      type="text"
+                      id="ss-pricing-notes"
+                      name="pricingNotes"
+                      enterkeyhint="next"
+                      placeholder="e.g. Minimum project $3,500; bath remodels $25k–$60k"
+                    />
+                  </div>
+
+                  <div class="gp-field gp-field-full">
+                    <label for="ss-calendar">Calendar Link or Preferred Estimate / Business Hours *</label>
+                    <input
+                      type="text"
+                      id="ss-calendar"
+                      name="calendarPreference"
+                      required
+                      enterkeyhint="next"
+                      value="Mon–Fri 8:00 AM – 5:00 PM (text me to confirm appointments)"
+                      placeholder="e.g. https://calendly.com/yourbusiness OR Mon–Fri 8am–5pm by text confirmation"
+                    />
+                  </div>
+
+                  <div class="gp-field gp-field-full">
+                    <label for="ss-notes">Anything Else Our Build Team Should Highlight? <span class="gp-hint">(Optional — licenses, warranties, Google review link, or competitors to outrank)</span></label>
+                    <input
+                      type="text"
+                      id="ss-notes"
+                      name="extraNotes"
+                      enterkeyhint="done"
+                      placeholder="e.g. 15+ years in business, licensed &amp; insured, 5.0 stars on Google"
+                    />
+                  </div>
+                </div>
+              </div>
+
+              <button type="submit" class="gp-submit-btn" id="ss-kickoff-submit-btn">
+                🚀 Submit My 2-Minute Build Kickoff &amp; Lock In 7-Day Launch →
+              </button>
+              <p class="gp-submit-micro">
+                🛡️ Protected by Your 30-Day 100% Money-Back Guarantee • Private Live Preview + Smart Site Login Delivered in 7 Days
+              </p>
+            </form>
+          </div>
+        </div>
+
+        <!-- Embedded 24/7 Live AI Support Console -->
+        <div class="watch-text-support-section" id="text-us-support" style="margin-top: 44px;">
+          <div class="text-support-card">
+            <div class="text-support-header">
+              <span class="eyebrow-tag">
+                <span class="eyebrow-kicker">BUILD CONCIERGE</span>
+                <span class="eyebrow-sep" aria-hidden="true">◆</span>
+                <span class="eyebrow-sub">24/7 LIVE AI &amp; TEAM SUPPORT</span>
+              </span>
+              <h3>Have a Question While Filling This Out? Ask Below 24/7 💬</h3>
+              <p>
+                Need help with your domain, existing phone number, or sending job photos? Ask below for an instant answer or enter your mobile number to move the thread straight to SMS.
+              </p>
+            </div>
+
+            <div class="text-support-interactive-box" id="text-support-interactive-box">
+              <div class="text-support-topbar">
+                <div class="text-support-agent-id">
+                  <span class="iphone-avatar">AI</span>
+                  <div>
+                    <strong>Tiberius Smart Sites Onboarding Concierge</strong>
+                    <span>Online Now • Replies in ~2 Seconds via Web &amp; SMS</span>
+                  </div>
+                </div>
+                <span class="text-support-status-badge">⚡ 24/7 SUPPORT</span>
+              </div>
+
+              <div class="text-support-quick-pills" role="group" aria-label="Quick Onboarding Questions">
+                <button type="button" class="text-quick-pill" data-question="📞 Can I keep my existing business phone number?">
+                  📞 Can I keep my existing business phone number?
+                </button>
+                <button type="button" class="text-quick-pill" data-question="🔑 Can you connect my existing domain name on Day 7?">
+                  🔑 Can you connect my existing domain name on Day 7?
+                </button>
+                <button type="button" class="text-quick-pill" data-question="📸 How do I send job photos or my logo file?">
+                  📸 How do I send job photos or my logo file?
+                </button>
+              </div>
+
+              <div class="text-support-thread" id="text-support-thread" aria-live="polite">
+                <div class="support-msg support-msg-ai">
+                  <div class="support-msg-bubble">
+                    👋 Welcome to Tiberius Smart Sites™! Ask anything about your 7-day build, domain connection, or Day-7 preview &amp; login delivery right here.
+                  </div>
+                  <span class="support-msg-meta">Tiberius Onboarding Agent • Active 24/7 ⚡</span>
+                </div>
+              </div>
+
+              <form id="text-support-form" class="text-support-form">
+                <div class="text-support-input-row">
+                  <input
+                    type="text"
+                    id="text-support-question-input"
+                    placeholder="Type any question about your 7-day Smart Site build..."
+                    required
+                  />
+                  <input
+                    type="tel"
+                    id="text-support-phone-input"
+                    placeholder="Your Mobile # (Optional for SMS)"
+                  />
+                  <button type="submit" class="text-support-send-btn">
+                    💬 Ask Now →
+                  </button>
+                </div>
+              </form>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="container footer-inner">
+      <div class="footer-brand-col">
+        <a href="/smartsites" class="brand-logo" aria-label="Tiberius Smart Sites Home">
+          <img
+            src="/images/logo4.png?v=white"
+            onerror="this.onerror=null;this.src='/recon/images/logo4.png?v=white';"
+            alt="Tiberius AI: The Bad Boys of AI."
+            class="footer-logo-img"
+          />
+        </a>
+        <p class="footer-desc">
+          High-converting AI Smart Websites, 3-second missed-call SMS rescue, and automated 5-star Google review engines for contractors, professionals, and local businesses.
+        </p>
+      </div>
+
+      <div class="footer-links-col">
+        <nav class="footer-legal-nav" aria-label="Footer Navigation">
+          <a href="/smartsites" class="footer-nav-link">← Smart Sites Home</a>
+          <a href="/watch" class="footer-nav-link">5-Min Walkthrough</a>
+          <a href="/contact" class="footer-nav-link">Contact</a>
+          <a href="/privacy" class="footer-nav-link">Privacy Policy</a>
+          <a href="/terms" class="footer-nav-link">Terms of Service</a>
+          <a href="/sms-terms" class="footer-nav-link">SMS Terms</a>
+          <a href="/sms-consent" class="footer-nav-link">SMS Consent</a>
+        </nav>
+        <span class="footer-copy">© 2026 Tiberius AI • Built in Texas for Local Businesses</span>
+      </div>
+    </div>
+  </footer>
+
+  <script src="/app.js"></script>
+  <script src="/smartsites/onboarding.js"></script>
+</body>
+</html>

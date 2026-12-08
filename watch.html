@@ -51,30 +51,30 @@
           <div class="watch-marquee-item">
             <span class="live-dot" aria-hidden="true"></span>
             <span class="watch-top-alert-copy">
-              📲 <strong>Check your phone!</strong> Your live 3-second AI text is on the way &amp; our team will be making a custom mock-up site for your business to try soon. Watch the 5-minute walkthrough below while you test the AI text!
+              📲 <strong>Check your phone!</strong> Your live 3-second AI text demo is on the way &amp; your <strong>FREE custom Smart Site mock-up + 3-benefit breakdown</strong> is now in our 24-hour build queue ($0, no card).
             </span>
-            <span class="watch-marquee-badge" aria-hidden="true">⚡ LIVE AI TEXT SENT + MOCK-UP QUEUED</span>
+            <span class="watch-marquee-badge" aria-hidden="true">⚡ 3-SEC AI TEXT SENT + FREE MOCK-UP QUEUED</span>
           </div>
           <div class="watch-marquee-item" aria-hidden="true">
             <span class="live-dot"></span>
             <span class="watch-top-alert-copy">
-              📲 <strong>Check your phone!</strong> Your live 3-second AI text is on the way &amp; our team will be making a custom mock-up site for your business to try soon. Watch the 5-minute walkthrough below while you test the AI text!
+              📲 <strong>Check your phone!</strong> Your live 3-second AI text demo is on the way &amp; your <strong>FREE custom Smart Site mock-up + 3-benefit breakdown</strong> is now in our 24-hour build queue ($0, no card).
             </span>
-            <span class="watch-marquee-badge">⚡ LIVE AI TEXT SENT + MOCK-UP QUEUED</span>
+            <span class="watch-marquee-badge">⚡ 3-SEC AI TEXT SENT + FREE MOCK-UP QUEUED</span>
           </div>
           <div class="watch-marquee-item" aria-hidden="true">
             <span class="live-dot"></span>
             <span class="watch-top-alert-copy">
-              📲 <strong>Check your phone!</strong> Your live 3-second AI text is on the way &amp; our team will be making a custom mock-up site for your business to try soon. Watch the 5-minute walkthrough below while you test the AI text!
+              📲 <strong>Check your phone!</strong> Your live 3-second AI text demo is on the way &amp; your <strong>FREE custom Smart Site mock-up + 3-benefit breakdown</strong> is now in our 24-hour build queue ($0, no card).
             </span>
-            <span class="watch-marquee-badge">⚡ LIVE AI TEXT SENT + MOCK-UP QUEUED</span>
+            <span class="watch-marquee-badge">⚡ 3-SEC AI TEXT SENT + FREE MOCK-UP QUEUED</span>
           </div>
           <div class="watch-marquee-item" aria-hidden="true">
             <span class="live-dot"></span>
             <span class="watch-top-alert-copy">
-              📲 <strong>Check your phone!</strong> Your live 3-second AI text is on the way &amp; our team will be making a custom mock-up site for your business to try soon. Watch the 5-minute walkthrough below while you test the AI text!
+              📲 <strong>Check your phone!</strong> Your live 3-second AI text demo is on the way &amp; your <strong>FREE custom Smart Site mock-up + 3-benefit breakdown</strong> is now in our 24-hour build queue ($0, no card).
             </span>
-            <span class="watch-marquee-badge">⚡ LIVE AI TEXT SENT + MOCK-UP QUEUED</span>
+            <span class="watch-marquee-badge">⚡ 3-SEC AI TEXT SENT + FREE MOCK-UP QUEUED</span>
           </div>
         </div>
       </div>
@@ -95,10 +95,14 @@
             We’ve received your Stripe confirmation and our build team is preparing your custom AI Smart Site, 3-second missed-call text rescue, and 5-star Google review engine. Auto-scan your existing website now or text our 24/7 live AI onboarding agent below with any questions.
           </p>
           <div class="checkout-success-actions">
-            <a href="#pricing" class="plan-select-btn plan-select-btn-green plan-stripe-link">
-              🧠 Auto-Scan Existing Website &amp; Shop Dossier →
+            <a
+              id="checkout-success-onboarding-btn"
+              href="/smartsites/onboarding"
+              class="plan-select-btn plan-select-btn-green"
+            >
+              🚀 Complete Your 2-Minute Smart Site Build Kickoff →
             </a>
-            <a href="#text-us-support" class="plan-secondary-btn plan-stripe-link">
+            <a href="#text-us-support" class="plan-secondary-btn">
               💬 Text Us Any Question (24/7 Live AI Support) ↓
             </a>
           </div>
@@ -107,15 +111,50 @@
         <!-- Personalized Lead Greeting Pill -->
         <div class="unlocked-banner-pill" id="watch-lead-greeting-pill">
           <span class="unlocked-check" aria-hidden="true">✓</span>
-          <span id="unlocked-personal-greeting">STEP 2 UNLOCKED • LIVE 3-SEC AI TEXT SENT + CUSTOM MOCK-UP QUEUED</span>
+          <span id="unlocked-personal-greeting">FREE MOCK-UP QUEUED • LIVE 3-SEC AI TEXT DEMO SENT TO YOUR PHONE</span>
         </div>
 
         <h1 class="section-title watch-page-title">
-          Step 2: See How Your Smart Site <span class="text-gold">Turns Missed Calls &amp; Web Traffic Into Booked Jobs</span> in 3 Seconds
+          Your Free Preview Is Queued: <span class="text-gold">See How Your Smart Site Turns Missed Calls Into Booked Jobs</span>
         </h1>
         <p class="section-subtitle watch-page-subtitle" id="watch-personalized-subhead">
-          Watch the 5-minute system breakdown below while you test the live AI text on your phone (reply to that text with your exact business type so we can tailor the custom mock-up site we’ll be making for you to try soon), or lock in your 7-day build below.
+          We just fired your live 3-second AI text demo and emailed your interactive Smart Site preview + 3-leak breakdown ($0, no credit card). Open your live preview below or watch how the full system works!
         </p>
+
+        <div id="watch-instant-mockup-cta-wrap" style="text-align:center;margin:0 0 22px;" hidden>
+          <a
+            id="watch-instant-mockup-btn"
+            href="/smartsites/preview"
+            target="_blank"
+            rel="noopener"
+            style="display:inline-flex;align-items:center;gap:8px;padding:14px 26px;border-radius:12px;background:#16A34A;color:#FFFFFF;font-weight:800;font-size:16px;text-decoration:none;box-shadow:0 8px 26px rgba(22,163,74,0.38);"
+          >
+            🖥️ Open Your Interactive Custom Smart Site Mock-Up Now →
+          </a>
+        </div>
+        <script>
+          (function () {
+            var p = new URLSearchParams(window.location.search);
+            var mockup = p.get('mockup');
+            var biz = p.get('business') || p.get('biz');
+            var wrap = document.getElementById('watch-instant-mockup-cta-wrap');
+            var btn = document.getElementById('watch-instant-mockup-btn');
+            if (!wrap || !btn) return;
+            if (!mockup && biz) {
+              var q = new URLSearchParams();
+              q.set('biz', biz);
+              if (p.get('industry')) q.set('trade', p.get('industry'));
+              if (p.get('phone')) q.set('phone', p.get('phone'));
+              if (p.get('email')) q.set('email', p.get('email'));
+              mockup = '/smartsites/preview?' + q.toString();
+            }
+            if (mockup) {
+              btn.href = mockup;
+              if (biz) btn.textContent = '🖥️ Open ' + biz + '’s Interactive Smart Site Mock-Up →';
+              wrap.hidden = false;
+            }
+          })();
+        </script>
 
         <!-- 16:9 VIDEO PLAYER CONTAINER (WITH STYLED ON-PLAYER VSL CAPTIONS) -->
         <div class="watch-video-stage-wrapper">
@@ -134,7 +173,7 @@
                   <span class="vsl-cc-badge">CC</span>
                   <span id="vsl-cc-toggle-label">Captions: ON</span>
                 </button>
-                <span class="vsl-timecode" id="vsl-timecode-display">00:00 / 07:48</span>
+                <span class="vsl-timecode" id="vsl-timecode-display">00:00 / 07:54</span>
               </div>
             </div>
 
@@ -147,12 +186,12 @@
                 controls
                 playsinline
               >
-                <source src="video/Tiberius-Smart-Sites-4.mp4" type="video/mp4" />
-                <source src="/video/Tiberius-Smart-Sites-4.mp4" type="video/mp4" />
+                <source src="video/Tiberius-Smart-Sites-4.mp4?v=20261128b" type="video/mp4" />
+                <source src="/video/Tiberius-Smart-Sites-4.mp4?v=20261128b" type="video/mp4" />
                 <track
                   id="watch-vtt-track"
                   kind="captions"
-                  src="video/Tiberius-Smart-Sites-4-captions.vtt"
+                  src="video/Tiberius-Smart-Sites-4-captions.vtt?v=20261128b"
                   srclang="en"
                   label="English"
                 />
@@ -290,9 +329,9 @@
       <div class="container">
         <div class="pricing-matrix-block watch-pricing-matrix-block">
           <div class="pricing-header">
-            <span class="eyebrow-tag"><span class="eyebrow-kicker">TRANSPARENT OWNERSHIP</span> <span class="eyebrow-sep" aria-hidden="true">◆</span> <span class="eyebrow-sub">ZERO HOSTAGE CONTRACTS</span></span>
-            <h2>Two Simple Ways to Own Your Smart Site</h2>
-            <p>Every build includes a custom website for your trade, 3-second missed-call text rescue, photo quote estimators, and automated Google review requests. Go live in 7 days.</p>
+            <span class="eyebrow-tag"><span class="eyebrow-kicker">WAIT FOR YOUR FREE PREVIEW OR SKIP THE LINE</span> <span class="eyebrow-sep" aria-hidden="true">◆</span> <span class="eyebrow-sub">ZERO HOSTAGE CONTRACTS</span></span>
+            <h2>Two Simple Ways to Own Your Smart Site When You Launch</h2>
+            <p>Waiting on your free 24-hour preview? Do nothing right now and watch your texts! Already sold and want priority 7-day launch + <strong>1 Full Year of Tiberius AI Agent FREE</strong> (Black Friday Bonus)? Lock in your slot below.</p>
           </div>
 
           <!-- Prominent 30-Day 100% Money-Back Guarantee Banner Callout -->
@@ -617,6 +656,6 @@
     </div>
   </footer>
 
-  <script src="app.js"></script>
+  <script src="app.js?v=20261128b"></script>
 </body>
 </html>

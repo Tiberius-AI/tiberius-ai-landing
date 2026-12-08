@@ -3,6 +3,4 @@
 node_modules/
 dist/
 db/.recon-store.json
-
-package.json
-server.js
+db/.recon.sqlite*

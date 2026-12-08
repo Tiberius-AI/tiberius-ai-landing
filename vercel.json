@@ -1,4 +1,5 @@
 {
+  "outputDirectory": "dist",
   "functions": {
     "api/alfred-router.js": {
       "maxDuration": 90
@@ -6,12 +7,32 @@
   },
   "rewrites": [
     {
+      "source": "/contractors",
+      "destination": "/contractors/index.html"
+    },
+    {
+      "source": "/contractors/",
+      "destination": "/contractors/index.html"
+    },
+    {
       "source": "/smartsites",
       "destination": "/smartsites/index.html"
     },
     {
       "source": "/smartsites/",
       "destination": "/smartsites/index.html"
+    },
+    {
+      "source": "/smartsites/preview",
+      "destination": "/smartsites/preview.html"
+    },
+    {
+      "source": "/smartsites/onboarding",
+      "destination": "/smartsites/onboarding.html"
+    },
+    {
+      "source": "/smartsites/kickoff",
+      "destination": "/smartsites/onboarding.html"
     },
     {
       "source": "/handoff",
@@ -31,7 +52,15 @@
     },
     {
       "source": "/ai-employee/onboarding",
-      "destination": "/handoff.html"
+      "destination": "/ai-employee-onboarding.html"
+    },
+    {
+      "source": "/ai-employee-onboarding",
+      "destination": "/ai-employee-onboarding.html"
+    },
+    {
+      "source": "/ai-employee-onboarding.html",
+      "destination": "/ai-employee-onboarding.html"
     },
     {
       "source": "/nb",
@@ -220,6 +249,22 @@
     {
       "source": "/dashboard/:path*",
       "destination": "https://tiberius-dashboard-39st.vercel.app/dashboard/:path*"
+    },
+    {
+      "source": "/tactics",
+      "destination": "https://tiberius-ask.vercel.app/tactics"
+    },
+    {
+      "source": "/tactics/:path*",
+      "destination": "https://tiberius-ask.vercel.app/tactics/:path*"
+    },
+    {
+      "source": "/ask",
+      "destination": "https://tiberius-ask.vercel.app/ask"
+    },
+    {
+      "source": "/ask/:path*",
+      "destination": "https://tiberius-ask.vercel.app/ask/:path*"
     }
   ],
   "crons": [

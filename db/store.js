@@ -5309,8 +5309,15 @@ function buildSessionClaimsForContractor(contractor, briefingToken) {
     companyName: contractor.companyName,
     ownerName: contractor.ownerName,
     primaryTrade: contractor.primaryTrade,
+    businessCategory: contractor.businessCategory || contractor.primaryTrade,
     baseZip: contractor.baseZip,
     tierLevel: contractor.tierLevel,
+    smartSitePlan: contractor.smartSitePlan || undefined,
+    productMode: contractor.productMode || undefined,
+    websiteUrl: contractor.websiteUrl || undefined,
+    passwordHash: contractor.passwordHash || undefined,
+    accessPin: contractor.accessPin || contractor.baseZip || undefined,
+    status: contractor.status || 'TRIAL_ACTIVE',
     includeSmartSiteBundle: Boolean(contractor.includeSmartSiteBundle),
     magicToken: briefingToken || contractor.magicToken || 'demo-7am-briefing'
   };
@@ -5322,7 +5329,11 @@ function buildSessionClaimsForContractor(contractor, briefingToken) {
  */
 function activateTerritory({
   primaryTrade,
+  businessCategory,
   tierLevel,
+  smartSitePlan,
+  productMode,
+  calendarPreference,
   includeSmartSiteBundle,
   territoryZip,
   mobilePhone,
@@ -5336,6 +5347,8 @@ function activateTerritory({
   isRealClient = false
 }) {
   const store = loadStore();
+  const isSmartSiteMode =
+    productMode === 'smart_site' || Boolean(smartSitePlan);
   const availability = checkTerritoryAvailability({
     zipCode: territoryZip,
     tradeCategory: primaryTrade,
@@ -5349,12 +5362,13 @@ function activateTerritory({
     availability.zipCode ||
     'recon2026';
   const resolvedCompanyName =
-    companyName || `${availability.city} ${primaryTrade || 'Commercial'} Pros`;
+    companyName || `${availability.city} ${businessCategory || primaryTrade || 'Local'} Pros`;
   const resolvedOwnerName = ownerName || (bestEmail ? bestEmail.split('@')[0] : 'Shop Owner');
   const resolvedEmail = bestEmail || 'dispatch@contractor.com';
   const resolvedUsername =
     (username && String(username).trim().toLowerCase().replace(/\s+/g, '')) ||
     deriveDefaultUsername(resolvedEmail, resolvedOwnerName, resolvedCompanyName);
+  const resolvedSmartSiteBundle = Boolean(includeSmartSiteBundle || isSmartSiteMode);
 
   const contractor = {
     id: contractorId,
@@ -5362,9 +5376,13 @@ function activateTerritory({
     companyName: resolvedCompanyName,
     ownerName: resolvedOwnerName,
     primaryTrade: availability.tradeCategory,
-    tierLevel: availability.tierLevel,
-    includeSmartSiteBundle: Boolean(includeSmartSiteBundle),
-    smartSiteEquityCents: includeSmartSiteBundle ? 20000 : 0,
+    businessCategory: String(businessCategory || primaryTrade || availability.tradeCategory).trim(),
+    tierLevel: smartSitePlan || availability.tierLevel,
+    smartSitePlan: smartSitePlan ? String(smartSitePlan).trim() : undefined,
+    productMode: isSmartSiteMode ? 'smart_site' : 'recon',
+    calendarPreference: calendarPreference ? String(calendarPreference).trim() : undefined,
+    includeSmartSiteBundle: resolvedSmartSiteBundle,
+    smartSiteEquityCents: resolvedSmartSiteBundle ? 29700 : 0,
     smartSiteTargetCents: 240000,
     baseZip: availability.zipCode,
     serviceRadiusMiles: 25,
@@ -6754,39 +6772,65 @@ function authenticateAccount({ identifier, password }) {
   }
 
   // 2. Search Contractor Accounts by Email, Username, Phone digits, or Magic Token
+  // Collect all candidates, ranking exact email/username/token matches above phone-suffix matches,
+  // and newest accounts first so repeated sign-ups/tests with the same email or phone authenticate cleanly.
   const idDigits = cleanId.replace(/\D/g, '');
+  const isEmailLookup = cleanId.includes('@');
   const contractorsList = Object.values(store.contractors || {});
-  const matchedContractor = contractorsList.find((c) => {
+  const scoredMatches = [];
+
+  for (const c of contractorsList) {
+    if (!c) continue;
     const emailMatch = String(c.workEmail || '').trim().toLowerCase() === cleanId;
     const resolvedUser = String(
       c.username || deriveDefaultUsername(c.workEmail, c.ownerName, c.companyName)
     )
       .trim()
       .toLowerCase();
-    const usernameMatch = Boolean(resolvedUser && resolvedUser === cleanId);
+    const usernameMatch = Boolean(!isEmailLookup && resolvedUser && resolvedUser === cleanId);
     const tokenMatch = String(c.magicToken || '').trim().toLowerCase() === cleanId;
     const cDigits = String(c.mobilePhone || '').replace(/\D/g, '');
-    const phoneMatch = idDigits.length >= 7 && cDigits.endsWith(idDigits.slice(-7));
-    return emailMatch || usernameMatch || tokenMatch || phoneMatch;
+    const phoneMatch = Boolean(
+      !isEmailLookup && idDigits.length >= 7 && cDigits.endsWith(idDigits.slice(-7))
+    );
+
+    if (emailMatch || usernameMatch || tokenMatch || phoneMatch) {
+      const specificity = emailMatch || tokenMatch ? 3 : usernameMatch ? 2 : 1;
+      const createdMs = Date.parse(c.createdAt || '') || 0;
+      const hasPass = c.passwordHash ? 1 : 0;
+      scoredMatches.push({ contractor: c, specificity, hasPass, createdMs });
+    }
+  }
+
+  scoredMatches.sort((a, b) => {
+    if (b.specificity !== a.specificity) return b.specificity - a.specificity;
+    if (b.hasPass !== a.hasPass) return b.hasPass - a.hasPass;
+    return b.createdMs - a.createdMs;
   });
 
-  if (!matchedContractor) {
+  if (scoredMatches.length === 0) {
     return {
       ok: false,
       error: 'No contractor account found matching that email, username, or mobile phone.'
     };
   }
 
-  const validPass =
-    verifyPassword(cleanPass, matchedContractor.passwordHash) ||
-    (matchedContractor.accessPin && cleanPass === String(matchedContractor.accessPin));
+  const matchedEntry = scoredMatches.find(({ contractor: c }) => {
+    const fallbackPin = c.accessPin || c.baseZip;
+    return (
+      verifyPassword(cleanPass, c.passwordHash) ||
+      (fallbackPin && cleanPass === String(fallbackPin))
+    );
+  });
 
-  if (!validPass) {
+  if (!matchedEntry) {
     return {
       ok: false,
       error: 'Incorrect password or territory PIN for this contractor account.'
     };
   }
+
+  const matchedContractor = matchedEntry.contractor;
 
   // Find or create the contractor's briefing
   let briefing = Object.values(store.briefings).find(
@@ -6861,6 +6905,14 @@ function hydrateAccountFromSession(sessionClaims) {
           String(c.username || '').toLowerCase() === String(sessionClaims.username).toLowerCase())
     );
   }
+  if (contractor) {
+    if (!contractor.passwordHash && sessionClaims.passwordHash) {
+      contractor.passwordHash = sessionClaims.passwordHash;
+    }
+    if (!contractor.accessPin && (sessionClaims.accessPin || sessionClaims.baseZip)) {
+      contractor.accessPin = sessionClaims.accessPin || sessionClaims.baseZip;
+    }
+  }
   if (!contractor) {
     const metro = resolveMetroProfile(sessionClaims.baseZip || '78130');
     contractor = {
@@ -6871,9 +6923,12 @@ function hydrateAccountFromSession(sessionClaims) {
       companyName: sessionClaims.companyName || `${metro.city} Commercial Pros`,
       ownerName: sessionClaims.ownerName || 'Shop Owner',
       primaryTrade: sessionClaims.primaryTrade || 'Commercial Concrete',
+      businessCategory: sessionClaims.businessCategory || sessionClaims.primaryTrade || 'Commercial Concrete',
       tierLevel: sessionClaims.tierLevel || 'Tier 2: Commercial Permits',
+      smartSitePlan: sessionClaims.smartSitePlan || undefined,
+      productMode: sessionClaims.productMode || undefined,
       includeSmartSiteBundle: Boolean(sessionClaims.includeSmartSiteBundle),
-      smartSiteEquityCents: sessionClaims.includeSmartSiteBundle ? 20000 : 0,
+      smartSiteEquityCents: sessionClaims.includeSmartSiteBundle ? 29700 : 0,
       smartSiteTargetCents: 240000,
       baseZip: metro.zip,
       serviceRadiusMiles: 25,
@@ -6881,6 +6936,9 @@ function hydrateAccountFromSession(sessionClaims) {
       minCadAssessedValue: 600000,
       mobilePhone: sessionClaims.phone || '(555) 234-5678',
       workEmail: sessionClaims.email || 'dispatch@contractor.com',
+      websiteUrl: sessionClaims.websiteUrl || undefined,
+      passwordHash: sessionClaims.passwordHash || undefined,
+      accessPin: sessionClaims.accessPin || metro.zip,
       magicToken: sessionClaims.magicToken || `recon-${metro.zip}`,
       role: 'CONTRACTOR',
       voiceProfile: {
@@ -6890,7 +6948,7 @@ function hydrateAccountFromSession(sessionClaims) {
         differentiator: 'zero day-labor subs and a 100% clean-site guarantee',
         ctaStyle: 'quick 10-minute site walk or bid calendar drop-off'
       },
-      status: 'TRIAL_ACTIVE',
+      status: sessionClaims.status || 'TRIAL_ACTIVE',
       createdAt: new Date().toISOString()
     };
     contractor.knowledgeBase = upgradeShopDossierSchema(
@@ -8201,15 +8259,27 @@ function registerHydratedCloudContractor(store, contractorData, rawPassword) {
 
   const contractor = {
     id: contractorId,
+    username:
+      contractorData.username ||
+      deriveDefaultUsername(
+        contractorData.workEmail,
+        contractorData.ownerName,
+        contractorData.companyName
+      ),
     companyName: contractorData.companyName || `${metro.city} Commercial Pros`,
     ownerName: contractorData.ownerName || 'Shop Owner',
     primaryTrade: contractorData.primaryTrade || 'Roofing / Exteriors',
+    businessCategory:
+      contractorData.businessCategory || contractorData.primaryTrade || 'Roofing / Exteriors',
     tierLevel: contractorData.tierLevel || 'Tier 2: Commercial Permits',
+    smartSitePlan: contractorData.smartSitePlan || undefined,
+    productMode: contractorData.productMode || undefined,
+    calendarPreference: contractorData.calendarPreference || undefined,
     includeSmartSiteBundle:
       contractorData.includeSmartSiteBundle !== undefined
         ? Boolean(contractorData.includeSmartSiteBundle)
         : true,
-    smartSiteEquityCents: Number(contractorData.smartSiteEquityCents || 20000),
+    smartSiteEquityCents: Number(contractorData.smartSiteEquityCents || 29700),
     smartSiteTargetCents: 240000,
     baseZip: metro.zip,
     serviceRadiusMiles: 25,
@@ -8241,6 +8311,19 @@ function registerHydratedCloudContractor(store, contractorData, rawPassword) {
     contractorData.knowledgeBase || buildDefaultKnowledgeBaseForContractor(contractor),
     contractor
   );
+
+  // Clean up any passwordless cold-start stub sharing the same magicToken or email
+  for (const [existingKey, existingCtr] of Object.entries(store.contractors || {})) {
+    if (
+      existingCtr &&
+      existingKey !== contractor.id &&
+      !existingCtr.passwordHash &&
+      (existingCtr.magicToken === magicToken ||
+        (emailCheck && String(existingCtr.workEmail || '').trim().toLowerCase() === emailCheck))
+    ) {
+      delete store.contractors[existingKey];
+    }
+  }
 
   store.contractors[contractor.id] = contractor;
 
@@ -8281,10 +8364,12 @@ function registerHydratedCloudContractor(store, contractorData, rawPassword) {
 async function ensureCloudAccountsSynced({ identifier, token } = {}) {
   const store = loadStore();
 
-  // Fast path: check if identifier or token is already in local memoryStore
+  // Fast path: check if identifier or token is already in local memoryStore with a valid passwordHash
   if (token) {
     const cleanToken = String(token).trim();
-    if (store.briefings[cleanToken]) return store;
+    const existingBrf = store.briefings[cleanToken];
+    const existingCtr = existingBrf && store.contractors[existingBrf.contractorId];
+    if (existingBrf && existingCtr && existingCtr.passwordHash) return store;
   }
 
   if (identifier) {
@@ -8296,12 +8381,21 @@ async function ensureCloudAccountsSynced({ identifier, token } = {}) {
       return store;
     }
     const idDigits = cleanId.replace(/\D/g, '');
+    const isEmailLookup = cleanId.includes('@');
     const foundLocal = Object.values(store.contractors || {}).some((c) => {
+      if (!c || !c.passwordHash) return false;
       const emailMatch = String(c.workEmail || '').trim().toLowerCase() === cleanId;
+      if (isEmailLookup) return emailMatch;
+      const resolvedUser = String(
+        c.username || deriveDefaultUsername(c.workEmail, c.ownerName, c.companyName)
+      )
+        .trim()
+        .toLowerCase();
+      const usernameMatch = Boolean(resolvedUser && resolvedUser === cleanId);
       const tokenMatch = String(c.magicToken || '').trim().toLowerCase() === cleanId;
       const cDigits = String(c.mobilePhone || '').replace(/\D/g, '');
       const phoneMatch = idDigits.length >= 7 && cDigits.endsWith(idDigits.slice(-7));
-      return emailMatch || tokenMatch || phoneMatch;
+      return emailMatch || usernameMatch || tokenMatch || phoneMatch;
     });
     if (foundLocal) return store;
 
@@ -8343,15 +8437,23 @@ async function ensureCloudAccountsSynced({ identifier, token } = {}) {
     const onboardingEmails = emails.filter((item) => {
       const subj = String(item.subject || '');
       const toAddr = Array.isArray(item.to) ? String(item.to[0] || '') : '';
-      return subj.includes('Welcome to Tiberius Recon') && toAddr !== 'you@company.com';
+      return (
+        (subj.includes('Welcome to Tiberius Recon') ||
+          subj.includes('Welcome to Tiberius Smart Sites')) &&
+        subj.includes('Login Credentials') &&
+        toAddr !== 'you@company.com'
+      );
     });
 
     let updated = false;
-    for (const item of onboardingEmails.slice(0, 8)) {
+    for (const item of onboardingEmails.slice(0, 20)) {
       const replyArr = Array.isArray(item.reply_to) ? item.reply_to : [];
       const tokenMatch = replyArr.join(' ').match(/reply\+([a-zA-Z0-9_-]+)\+onboarding-welcome/i);
       const inferredToken = tokenMatch ? tokenMatch[1] : null;
-      if (inferredToken && store.briefings[inferredToken]) {
+      const existingInferredBrf = inferredToken && store.briefings[inferredToken];
+      const existingInferredCtr =
+        existingInferredBrf && store.contractors[existingInferredBrf.contractorId];
+      if (existingInferredBrf && existingInferredCtr && existingInferredCtr.passwordHash) {
         continue;
       }
 

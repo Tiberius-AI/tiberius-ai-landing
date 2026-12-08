@@ -600,6 +600,16 @@
     });
   }
 
+  const toggleLoginPassBtn = document.getElementById('btn-toggle-login-password');
+  if (toggleLoginPassBtn && passwordInput) {
+    toggleLoginPassBtn.addEventListener('click', () => {
+      const isShowing = passwordInput.type === 'text';
+      passwordInput.type = isShowing ? 'password' : 'text';
+      toggleLoginPassBtn.setAttribute('aria-pressed', isShowing ? 'false' : 'true');
+      toggleLoginPassBtn.textContent = isShowing ? '👁 Show' : '🙈 Hide';
+    });
+  }
+
   document.querySelectorAll('.quick-login-btn').forEach((btn) => {
     btn.addEventListener('click', () => {
       const qId = btn.getAttribute('data-quick-id');

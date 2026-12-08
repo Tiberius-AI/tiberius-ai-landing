@@ -12,8 +12,8 @@
 
 const { ingestInboundWebhookReply } = require('../../db/store');
 const {
-  sendMasterTwilioSmsToContractor,
-  dispatchAdminLeadAndSaleNotification
+  dispatchAdminLeadAndSaleNotification,
+  dispatchSmartSitePostCheckoutBuyerWelcome
 } = require('../../workers/comms-dispatcher');
 
 function formatCentsToDollars(cents, currency = 'usd') {
@@ -149,21 +149,19 @@ module.exports = async function handler(req, res) {
     };
 
     const cleanPhoneDigits = String(phone || '').replace(/\D/g, '');
-    const firstName = String(name || 'there').trim().split(/\s+/)[0] || 'there';
-    const customerSmsBody = `🎉 Welcome to Tiberius Smart Sites, ${firstName}! Your Stripe confirmation (${planLabel}) is locked in. Complete your 60-second Auto-Scan at https://www.tiberius.ai/recon/onboarding?smart_site=1 or reply here anytime with questions!`;
-
-    const [customerSmsRes, adminAlertRes] = await Promise.allSettled([
-      cleanPhoneDigits.length >= 10
-        ? sendMasterTwilioSmsToContractor({
-            toPhone: phone,
-            bodyText: customerSmsBody
-          })
-        : Promise.resolve(null),
+    const [buyerWelcomeRes, adminAlertRes] = await Promise.allSettled([
+      dispatchSmartSitePostCheckoutBuyerWelcome({
+        lead: saleRecord,
+        sendSms: cleanPhoneDigits.length >= 10,
+        sendEmail: Boolean(email)
+      }),
       dispatchAdminLeadAndSaleNotification({
         lead: saleRecord,
         eventCategory: isTrial ? 'TRIAL' : 'SALE'
       })
     ]);
+    const buyerWelcomeVal =
+      buyerWelcomeRes.status === 'fulfilled' ? buyerWelcomeRes.value : null;
 
     try {
       ingestInboundWebhookReply({
@@ -185,7 +183,9 @@ module.exports = async function handler(req, res) {
       ok: true,
       eventType,
       saleRecord,
-      customerSmsReceipt: customerSmsRes.status === 'fulfilled' ? customerSmsRes.value : null,
+      onboardingUrl: buyerWelcomeVal ? buyerWelcomeVal.onboardingUrl : null,
+      customerSmsReceipt: buyerWelcomeVal ? buyerWelcomeVal.buyerSmsReceipt : null,
+      customerEmailReceipt: buyerWelcomeVal ? buyerWelcomeVal.buyerEmailReceipt : null,
       adminNotificationReceipt: adminAlertRes.status === 'fulfilled' ? adminAlertRes.value : null
     });
   } catch (err) {

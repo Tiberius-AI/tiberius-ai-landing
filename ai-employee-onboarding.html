@@ -1,0 +1,373 @@
+﻿<!DOCTYPE html>
+<html lang="en" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Assemble Your AI Crew in 30 Seconds | Tiberius AI Command HQ</title>
+  <meta name="description" content="Tell Alfred your business type, choose which revenue specialist to deploy first (Captain Tiberius, Vesper, Don Bigfoot, or Siren), and start your 7-day free trial for $0.00 today." />
+  <meta name="theme-color" content="#0A0C10" />
+  <link rel="canonical" href="https://www.tiberius.ai/ai-employee/onboarding" />
+  <link rel="icon" type="image/png" href="/images/logo4.png" />
+
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Barlow+Condensed:wght@800;900&family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;600;700&family=Plus+Jakarta+Sans:wght@700;800&display=swap" rel="stylesheet" />
+
+  <script src="https://cdn.tailwindcss.com"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            obsidian: '#0A0C10',
+            carbon: '#121620',
+            carbonElevated: '#181E2C',
+            carbonBorder: '#263044',
+            inkLight: '#F8FAFC',
+            slateBody: '#CBD5E1',
+            slateMuted: '#94A3B8',
+            gold: '#FFB800',
+            goldHover: '#F59E0B',
+            crimson: '#FF1744',
+            emeraldPop: '#00FF66',
+            cobaltPop: '#0077FF',
+            violetPop: '#A855F7'
+          },
+          fontFamily: {
+            condensed: ['Barlow Condensed', 'sans-serif'],
+            display: ['Plus Jakarta Sans', 'Inter', 'sans-serif'],
+            sans: ['Inter', 'sans-serif'],
+            mono: ['JetBrains Mono', 'monospace']
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    :root {
+      color-scheme: dark;
+    }
+    body {
+      background-color: #0A0C10;
+      background-image:
+        radial-gradient(circle at 15% 15%, rgba(0, 119, 255, 0.12), transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(255, 184, 0, 0.10), transparent 45%),
+        radial-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 18px 18px;
+      color: #F8FAFC;
+      font-family: 'Inter', system-ui, sans-serif;
+      accent-color: #FFB800;
+    }
+    .tap-target { min-height: 48px; min-width: 48px; }
+    .choice-card {
+      background-color: #121620;
+      border: 1.5px solid #2A364F;
+      transition: border-color 0.18s ease, background-color 0.18s ease;
+    }
+    .choice-card:hover {
+      background-color: #181E2C;
+      border-color: #64748B;
+    }
+    .choice-card:has(input:checked) {
+      background-color: rgba(255, 184, 0, 0.11);
+      border-color: #FFB800;
+      box-shadow: 0 8px 28px rgba(255, 184, 0, 0.14);
+    }
+    .payroll-mini-receipt {
+      color-scheme: light;
+      background-color: #FAF6EC;
+      color: #0F172A;
+      border-radius: 1rem;
+      box-shadow: 0 24px 60px rgba(0, 0, 0, 0.55);
+    }
+    button:focus-visible, a:focus-visible, input:focus-visible {
+      outline: 3px solid #FFB800;
+      outline-offset: 2px;
+    }
+  </style>
+</head>
+<body class="min-h-[100dvh] flex flex-col">
+
+  <header class="border-b border-carbonBorder bg-obsidian/90 backdrop-blur-md">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 h-20 flex items-center justify-between gap-4">
+      <a href="/" class="flex items-center" aria-label="Tiberius AI Home">
+        <img src="/images/logo4-dark-color.png" alt="Tiberius AI" width="1500" height="684" class="h-12 sm:h-14 w-auto object-contain block" />
+      </a>
+      <div class="flex items-center gap-3 text-xs font-mono">
+        <span class="hidden sm:inline-block px-3 py-1 rounded-full bg-emeraldPop/15 border border-emeraldPop/35 text-emeraldPop font-bold">
+          $0.00 DUE TODAY &bull; 7-DAY FREE TRIAL
+        </span>
+        <a href="/alfred/login/" class="text-slateBody hover:text-gold underline">Already a client? Sign in &rarr;</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="flex-1 py-8 sm:py-12">
+    <div class="max-w-6xl mx-auto px-4 sm:px-6 grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+
+      <div class="lg:col-span-7 space-y-6">
+        <div class="space-y-2">
+          <div class="flex items-center justify-between text-xs font-mono">
+            <span id="stepEyebrow" class="text-gold font-extrabold uppercase">STEP 1 OF 3 &bull; 30-SECOND CREW BRIEFING</span>
+            <span id="stepPct" class="text-slateMuted">33% Complete</span>
+          </div>
+          <div class="h-2 w-full rounded-full bg-carbon border border-carbonBorder overflow-hidden">
+            <div id="progressFill" class="h-full bg-gold transition-all duration-300" style="width: 33%;"></div>
+          </div>
+        </div>
+
+        <section id="onbStep1" class="space-y-5">
+          <div>
+            <h1 class="font-condensed text-4xl sm:text-5xl uppercase text-inkLight leading-none">
+              What Kind of Business Are <span class="text-gold">Alfred &amp; The Crew</span> Running With You?
+            </h1>
+            <p class="text-sm sm:text-base text-slateBody mt-2">
+              Alfred pre-loads your industry vocabulary, disclosed role senders, and Two-Mode Approval rules before your first 7:30 AM briefing.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+              <input type="radio" name="onb_industry" value="Home Services &amp; Contracting" class="mt-1" checked />
+              <div>
+                <span class="font-display font-bold text-sm sm:text-base text-inkLight block">&#128295; Home Services &amp; Trades</span>
+                <span class="text-xs text-slateMuted block mt-0.5">Open estimates, overdue QuickBooks bills, truck voice notes</span>
+              </div>
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+              <input type="radio" name="onb_industry" value="Agency, Law, CPA or Advisory" class="mt-1" />
+              <div>
+                <span class="font-display font-bold text-sm sm:text-base text-inkLight block">&#128188; Agency, Law, CPA &amp; Pro</span>
+                <span class="text-xs text-slateMuted block mt-0.5">Retainers, unsigned proposals, executive inbox &amp; calendar</span>
+              </div>
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+              <input type="radio" name="onb_industry" value="Real Estate, Mortgage or Property" class="mt-1" />
+              <div>
+                <span class="font-display font-bold text-sm sm:text-base text-inkLight block">&#127969; Real Estate &amp; Lending</span>
+                <span class="text-xs text-slateMuted block mt-0.5">Yard-sign call intake, warm inquiries, scheduling deadlines</span>
+              </div>
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-start gap-3">
+              <input type="radio" name="onb_industry" value="MedSpa, Salon or Non-Clinical Front Desk" class="mt-1" />
+              <div>
+                <span class="font-display font-bold text-sm sm:text-base text-inkLight block">&#10024; MedSpa, Salon &amp; Front Desk</span>
+                <span class="text-xs text-slateMuted block mt-0.5">Non-clinical front-desk scheduling &amp; honest review requests</span>
+              </div>
+            </label>
+          </div>
+
+          <button type="button" id="nextToStep2Btn" class="w-full tap-target py-4 px-6 rounded-xl bg-gold hover:bg-goldHover text-obsidian font-extrabold text-base shadow-xl shadow-gold/20 transition">
+            Continue to Step 2 &rarr;
+          </button>
+        </section>
+
+        <section id="onbStep2" class="space-y-5" hidden>
+          <div>
+            <h2 class="font-condensed text-4xl sm:text-5xl uppercase text-inkLight leading-none">
+              Which Specialist Should <span class="text-gold">Alfred Deploy First?</span>
+            </h2>
+            <p class="text-sm sm:text-base text-slateBody mt-2">
+              Pick the #1 revenue leak you want proved in your first 48 hours.
+            </p>
+          </div>
+
+          <div class="space-y-3">
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="onb_chore" value="quotes" checked />
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-inkLight block">Follow Up on Open Estimates &amp; Proposals</span>
+                  <span class="text-xs text-gold font-mono">01 Estimate Follow-Up &bull;Captain Tiberius &bull; [Your Business] Estimates</span>
+                </div>
+              </div>
+              <img src="/images/characters/captain-tiberius-gold-1x.webp" alt="" width="44" height="44" class="w-11 h-11 rounded-full object-cover object-top border border-gold shrink-0" />
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="onb_chore" value="calls" />
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-inkLight block">Answer Missed Calls &amp; Book Appointments 24/7</span>
+                  <span class="text-xs text-crimson font-mono">02 Calls &amp; Intake &bull; Vesper &bull; [Your Business] Service Desk</span>
+                </div>
+              </div>
+              <img src="/images/characters/vesper-voice-crimson-1x.webp" alt="" width="44" height="44" class="w-11 h-11 rounded-full object-cover object-top border border-crimson shrink-0" />
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="onb_chore" value="invoices" />
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-inkLight block">Collect 30+ Day Overdue QuickBooks &amp; Stripe Invoices</span>
+                  <span class="text-xs text-emeraldPop font-mono">03 Invoice Follow-Up &bull; Don Bigfoot &bull; [Your Business] Billing</span>
+                </div>
+              </div>
+              <img src="/images/characters/don-bigfoot-pinstripe-1x.webp" alt="" width="44" height="44" class="w-11 h-11 rounded-full object-cover object-top border border-emeraldPop shrink-0" />
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="onb_chore" value="recon" />
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-inkLight block">Send Honest Google Review Requests After Completed Work</span>
+                  <span class="text-xs text-violetPop font-mono">04 Review Requests &bull; Siren &bull; [Your Business] Client Care</span>
+                </div>
+              </div>
+              <img src="/images/characters/siren-recon-ultraviolet-1x.webp" alt="" width="44" height="44" class="w-11 h-11 rounded-full object-cover object-top border border-violetPop shrink-0" />
+            </label>
+
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center justify-between gap-3">
+              <div class="flex items-center gap-3">
+                <input type="radio" name="onb_chore" value="all" />
+                <div>
+                  <span class="font-display font-bold text-sm sm:text-base text-inkLight block">Full 7:30 AM Briefing + All 4 Revenue Specialists</span>
+                  <span class="text-xs text-sky-400 font-mono">HQ Alfred Commanding All 4 Isolated Bays</span>
+                </div>
+              </div>
+              <img src="/images/characters/alfred-chief-cobalt-1x.webp" alt="" width="44" height="44" class="w-11 h-11 rounded-full object-cover object-top border border-cobaltPop shrink-0" />
+            </label>
+          </div>
+
+          <div class="flex items-center justify-between gap-3">
+            <button type="button" id="backToStep1Btn" class="tap-target px-5 py-3.5 rounded-xl bg-carbon hover:bg-carbonElevated border border-carbonBorder text-slateBody font-bold text-sm">
+              &larr; Back
+            </button>
+            <button type="button" id="nextToStep3Btn" class="flex-1 tap-target py-4 px-6 rounded-xl bg-gold hover:bg-goldHover text-obsidian font-extrabold text-base shadow-xl shadow-gold/20 transition">
+              Continue to Final Step &rarr;
+            </button>
+          </div>
+        </section>
+
+        <section id="onbStep3" class="space-y-5" hidden>
+          <div>
+            <h2 class="font-condensed text-4xl sm:text-5xl uppercase text-inkLight leading-none">
+              Which Tools Should <span class="text-sky-400">Alfred</span> Connect First?
+            </h2>
+            <p class="text-sm sm:text-base text-slateBody mt-2">
+              Select all that apply. Approve each message yourself first or set standing rules for routine follow-ups.
+            </p>
+          </div>
+
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" name="onb_prog" value="Gmail / Outlook" checked />
+              <span>Gmail or Microsoft Outlook</span>
+            </label>
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" name="onb_prog" value="Google Calendar / Calendly" checked />
+              <span>Google Calendar or Calendly</span>
+            </label>
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" name="onb_prog" value="QuickBooks / Stripe" checked />
+              <span>QuickBooks Online or Stripe</span>
+            </label>
+            <label class="choice-card tap-target rounded-2xl p-4 cursor-pointer flex items-center gap-3 text-sm font-semibold">
+              <input type="checkbox" name="onb_prog" value="Vesper 24/7 Missed-Call Intake" data-needs-vesper="true" />
+              <span>Have Vesper answer missed calls and send my team the job details</span>
+            </label>
+          </div>
+
+          <div class="space-y-1.5">
+            <div class="flex items-center justify-between gap-3">
+              <button type="button" id="backToStep2Btn" class="tap-target px-5 py-3.5 rounded-xl bg-carbon hover:bg-carbonElevated border border-carbonBorder text-slateBody font-bold text-sm">
+                &larr; Back
+              </button>
+              <button type="button" id="launchTrialCheckoutBtn" class="flex-1 tap-target py-4 px-6 rounded-xl bg-gold hover:bg-goldHover text-obsidian font-extrabold text-base shadow-xl shadow-gold/20 transition">
+                Request setup for my 7-day trial &rarr;
+              </button>
+            </div>
+            <p class="text-xs font-mono text-emeraldPop text-right font-bold">$0 today. No card required.</p>
+          </div>
+        </section>
+      </div>
+
+      <aside class="lg:col-span-5 space-y-5">
+        <div class="rounded-3xl overflow-hidden bg-carbon border border-carbonBorder">
+          <img
+            src="/images/characters/tiberius-command-center-hq-1x.webp"
+            alt="Alfred and the four revenue specialists inside the Tiberius Command Center"
+            width="960"
+            height="536"
+            class="w-full h-48 object-cover block"
+          />
+          <div class="p-5 space-y-3">
+            <div class="flex items-center justify-between text-xs font-mono">
+              <span class="text-gold font-extrabold">YOUR ASSIGNED COMMAND HQ</span>
+              <span class="px-2 py-0.5 rounded bg-emeraldPop/15 text-emeraldPop font-bold">1 + 4 Isolated Cast</span>
+            </div>
+            <p id="liveDuoBriefText" class="text-xs sm:text-sm text-slateBody leading-relaxed">
+              &ldquo;We are pre-configuring your <strong class="text-inkLight">Home Services &amp; Contracting</strong> playbook: Two-Mode Approval ready, disclosed role senders configured, and $0.00 charged today.&rdquo;
+            </p>
+          </div>
+        </div>
+
+        <div class="payroll-mini-receipt p-5 font-mono text-xs space-y-2.5">
+          <div class="flex justify-between items-center border-b border-dashed border-slate-300 pb-2">
+            <span class="font-extrabold text-slate-900">CREW BRIEFING SUMMARY</span>
+            <span class="px-2 py-0.5 rounded bg-emerald-100 text-emerald-800 font-bold">$0.00 TODAY</span>
+          </div>
+          <div class="flex justify-between"><span>HQ: Alfred (Chief of Staff)</span><strong class="text-emerald-700">INCLUDED</strong></div>
+          <div class="flex justify-between"><span>01: Captain Tiberius (Deals)</span><strong class="text-emerald-700">INCLUDED</strong></div>
+          <div class="flex justify-between"><span>03: Don Bigfoot (Overdue AR)</span><strong class="text-emerald-700">INCLUDED</strong></div>
+          <div class="flex justify-between"><span>04: Siren (Reviews &amp; Spy)</span><strong class="text-emerald-700">INCLUDED</strong></div>
+          <div class="flex justify-between"><span>02: Vesper 24/7 Missed-Call Line + Done-for-You Setup</span><strong class="text-slate-700">STAGE 2</strong></div>
+          <div class="pt-2 border-t border-dashed border-slate-300 flex justify-between items-baseline">
+            <span class="font-extrabold text-slate-900">DUE TODAY:</span>
+            <span class="font-condensed text-3xl text-emerald-700 leading-none">$0.00</span>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+  </main>
+
+  <script>
+    (function () {
+      const s1 = document.getElementById('onbStep1');
+      const s2 = document.getElementById('onbStep2');
+      const s3 = document.getElementById('onbStep3');
+      const eyebrow = document.getElementById('stepEyebrow');
+      const pct = document.getElementById('stepPct');
+      const fill = document.getElementById('progressFill');
+      const briefText = document.getElementById('liveDuoBriefText');
+
+      function updateBrief() {
+        const ind = document.querySelector('input[name="onb_industry"]:checked')?.value || 'Home Services & Contracting';
+        briefText.innerHTML = `&ldquo;We are pre-configuring your <strong class="text-inkLight">${ind}</strong> playbook: Two-Mode Approval ready, disclosed role senders configured, and $0.00 charged today.&rdquo;`;
+      }
+
+      document.querySelectorAll('input[name="onb_industry"]').forEach((r) => r.addEventListener('change', updateBrief));
+
+      function goStep(n) {
+        s1.hidden = n !== 1;
+        s2.hidden = n !== 2;
+        s3.hidden = n !== 3;
+        const pctVal = n === 1 ? '33%' : n === 2 ? '66%' : '100%';
+        eyebrow.innerHTML = `STEP ${n} OF 3 &bull; 30-SECOND CREW BRIEFING`;
+        pct.textContent = `${pctVal} Complete`;
+        fill.style.width = pctVal;
+      }
+
+      document.getElementById('nextToStep2Btn').addEventListener('click', () => goStep(2));
+      document.getElementById('backToStep1Btn').addEventListener('click', () => goStep(1));
+      document.getElementById('nextToStep3Btn').addEventListener('click', () => goStep(3));
+      document.getElementById('backToStep2Btn').addEventListener('click', () => goStep(2));
+
+      document.getElementById('launchTrialCheckoutBtn').addEventListener('click', () => {
+        const chore = document.querySelector('input[name="onb_chore"]:checked')?.value || 'quotes';
+        const industry = document.querySelector('input[name="onb_industry"]:checked')?.value || 'Local Service Business';
+        const progs = Array.from(document.querySelectorAll('input[name="onb_prog"]:checked')).map((i) => i.value);
+        const needsVesper = Boolean(document.querySelector('input[name="onb_prog"][data-needs-vesper="true"]:checked'));
+        const plan = chore === 'calls' || chore === 'all' || needsVesper ? 'office-manager' : 'truck-assistant';
+        const progStr = `${industry} (${progs.join(' + ') || 'QuickBooks + Gmail'})`;
+        window.location.href = `/signup.html?chore=${encodeURIComponent(chore)}&programs=${encodeURIComponent(progStr)}&plan=${encodeURIComponent(plan)}&billing=annual`;
+      });
+    })();
+  </script>
+</body>
+</html>

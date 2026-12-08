@@ -1,0 +1,10 @@
+{
+  "name": "tiberius-smart-sites-funnel",
+  "private": true,
+  "version": "1.0.0",
+  "description": "Tiberius.ai Home Page (Tiberius AI Employee) + Tiberius Smart Sites (/smartsites) & Inner Pages",
+  "scripts": {
+    "dev": "node server.js",
+    "build": "node -e \"const fs=require('fs'),path=require('path');fs.mkdirSync('dist',{recursive:true});const files=['index.html','signup.html','handoff.html','ai-employee-onboarding.html','watch.html','nb-test.html','nb-special.html','styles.css','app.js','nb-logo.png','alfred-hero.png','alfred-followup.png','legal.css','contact.html','privacy.html','terms.html','sms-terms.html','sms-consent.html','saturn-backdrop.html','obsidian-ring-backdrop.html'];for(const f of files){if(fs.existsSync(f))fs.copyFileSync(f,path.join('dist',f));}const dirs=['contractors','smartsites','demos','images','assets','video','alfred-ai','receptionist','invoices','marketing','start','alfred','recon','office','hunter','hunter2'];for(const d of dirs){if(fs.existsSync(d))fs.cpSync(d,path.join('dist',d),{recursive:true});}console.log('Built Tiberius.ai production bundle to dist/');\""
+  }
+}

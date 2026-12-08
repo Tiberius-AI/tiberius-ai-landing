@@ -409,11 +409,34 @@ function applyGeoLocation(locParam, persistSession = true) {
   }
 }
 
+function inferGeoFromUtmParams(params) {
+  if (!params) return null;
+  const combinedUtm = [
+    params.get('utm_campaign'),
+    params.get('utm_content'),
+    params.get('utm_term'),
+    params.get('fb_loc')
+  ]
+    .filter(Boolean)
+    .join(' ')
+    .toLowerCase();
+
+  if (!combinedUtm) return null;
+  if (/(^|[_\-\s])(nb|new[_\-\s]?braunfels|comal|gruene|78130|78132)([_\-\s]|$)/i.test(combinedUtm)) {
+    return 'nb';
+  }
+  if (/(^|[_\-\s])(tx|texas|hill[_\-\s]?country|san[_\-\s]?antonio|austin)([_\-\s]|$)/i.test(combinedUtm)) {
+    return 'tx';
+  }
+  return null;
+}
+
 function initGeoDetection() {
   const params = new URLSearchParams(window.location.search);
   const cleanPath = (window.location.pathname || '').replace(/^\/+|\/+$/g, '').toLowerCase();
   const pathLoc = cleanPath === 'nb' || cleanPath === 'tx' ? cleanPath : null;
-  const urlLoc = params.get('loc') || params.get('v') || pathLoc;
+  const utmLoc = inferGeoFromUtmParams(params);
+  const urlLoc = params.get('loc') || params.get('v') || pathLoc || utmLoc;
 
   if (urlLoc) {
     applyGeoLocation(urlLoc, true);
@@ -538,9 +561,10 @@ function setModalSlide(slideNumber) {
       progressFill.style.width = '85%';
       progressLabel.textContent = '85%';
     });
-    const nameInput = document.getElementById('lead-name');
-    if (nameInput) {
-      setTimeout(() => nameInput.focus(), 80);
+    const firstField =
+      document.getElementById('lead-business') || document.getElementById('lead-name');
+    if (firstField) {
+      setTimeout(() => firstField.focus(), 80);
     }
   }
 }
@@ -597,15 +621,29 @@ function openLeadModal({ demoId = null, presetOwnership = null } = {}) {
   }
 
   setModalSlide(1);
-  modal.hidden = false;
-  document.body.style.overflow = 'hidden';
+  if (typeof HTMLDialogElement !== 'undefined' && modal instanceof HTMLDialogElement) {
+    modal.hidden = false;
+    if (!modal.open) {
+      modal.showModal();
+    }
+  } else {
+    modal.hidden = false;
+    document.body.style.overflow = 'hidden';
+  }
 }
 
 function closeLeadModal() {
   const modal = document.getElementById('lead-popup-modal');
   if (!modal) return;
-  modal.hidden = true;
-  document.body.style.overflow = '';
+  if (typeof HTMLDialogElement !== 'undefined' && modal instanceof HTMLDialogElement) {
+    if (modal.open) {
+      modal.close();
+    }
+    modal.returnValue = '';
+  } else {
+    modal.hidden = true;
+    document.body.style.overflow = '';
+  }
 }
 
 function applySelectedPlanHighlight(ownershipValue) {
@@ -666,9 +704,18 @@ function unlockStep2View({ lead = null, scrollIntoView = true } = {}) {
 
   if (greetingEl) {
     const firstName = lead && lead.name ? String(lead.name).trim().split(/\s+/)[0] : '';
+    const bizTag =
+      lead && lead.businessName ? ` FOR ${String(lead.businessName).toUpperCase()}` : '';
     greetingEl.textContent = firstName
-      ? `WELCOME ${firstName.toUpperCase()} • LIVE 3-SEC AI TEXT SENT + CUSTOM MOCK-UP QUEUED`
-      : 'STEP 2 UNLOCKED • LIVE 3-SEC AI TEXT SENT + CUSTOM MOCK-UP QUEUED';
+      ? `WELCOME ${firstName.toUpperCase()} • 3-SEC AI DEMO SENT + FREE CUSTOM MOCK-UP QUEUED${bizTag}`
+      : `FREE MOCK-UP QUEUED${bizTag} • LIVE 3-SEC AI TEXT DEMO SENT TO YOUR PHONE`;
+  }
+
+  const personalizedSubhead = document.getElementById('watch-personalized-subhead');
+  if (personalizedSubhead && lead && (lead.businessName || lead.phone)) {
+    const bizDisplay = lead.businessName ? ` for ${lead.businessName}` : '';
+    personalizedSubhead.textContent =
+      `We just fired your live 3-second AI text demo and added your free custom Smart Site preview + 3-benefit breakdown${bizDisplay} to our 24-hour build queue ($0, no credit card). Watch how the system works below, or skip the preview wait and lock in our Black Friday bonus right now.`;
   }
 
   if (toggleBtn) {
@@ -700,11 +747,14 @@ function hydrateWatchPageLeadContext() {
   const urlName = params.get('name');
   const urlPhone = params.get('phone');
   const urlEmail = params.get('email');
+  const urlBusiness = params.get('business');
   const urlIndustry = params.get('industry');
   const urlPlan = params.get('plan');
   const urlDemo = params.get('demo');
 
-  const hasUrlLeadParams = Boolean(urlName || urlPhone || urlEmail || urlIndustry || urlPlan);
+  const hasUrlLeadParams = Boolean(
+    urlName || urlPhone || urlEmail || urlBusiness || urlIndustry || urlPlan
+  );
 
   const mergedLead = {
     industry:
@@ -712,6 +762,7 @@ function hydrateWatchPageLeadContext() {
       (savedLead && savedLead.industry) ||
       'Home Services & Contracting (Remodel, Roof, Trades)',
     name: urlName || (savedLead && savedLead.name) || '',
+    businessName: urlBusiness || (savedLead && savedLead.businessName) || '',
     phone: urlPhone || (savedLead && savedLead.phone) || '',
     email: urlEmail || (savedLead && savedLead.email) || '',
     ownershipPreference:
@@ -733,7 +784,7 @@ function hydrateWatchPageLeadContext() {
 
   applySelectedPlanHighlight(mergedLead.ownershipPreference);
 
-  if (mergedLead.name || mergedLead.phone || mergedLead.email) {
+  if (mergedLead.name || mergedLead.businessName || mergedLead.phone || mergedLead.email) {
     unlockStep2View({ lead: mergedLead, scrollIntoView: false });
   }
 }
@@ -754,22 +805,61 @@ function initModalHandlers() {
     }
   });
 
-  // Close button & backdrop click
+  // Close button & light-dismiss fallback for native <dialog closedby="any"> and legacy overlays
   const closeBtn = document.getElementById('popup-close-btn');
   const modalBackdrop = document.getElementById('lead-popup-modal');
   if (closeBtn) {
     closeBtn.addEventListener('click', closeLeadModal);
   }
   if (modalBackdrop) {
-    modalBackdrop.addEventListener('click', (e) => {
-      if (e.target === modalBackdrop) closeLeadModal();
-    });
+    if (
+      typeof HTMLDialogElement !== 'undefined' &&
+      modalBackdrop instanceof HTMLDialogElement
+    ) {
+      modalBackdrop.addEventListener('close', () => {
+        modalBackdrop.returnValue = '';
+      });
+      if (!('closedBy' in HTMLDialogElement.prototype)) {
+        const isOutsideDialog = (e, dlg) => {
+          const r = dlg.getBoundingClientRect();
+          return (
+            e.clientX < r.left ||
+            e.clientX > r.right ||
+            e.clientY < r.top ||
+            e.clientY > r.bottom
+          );
+        };
+        let pressedOutside = false;
+        modalBackdrop.addEventListener('pointerdown', (e) => {
+          if (e.target === modalBackdrop) {
+            pressedOutside = isOutsideDialog(e, modalBackdrop);
+          } else {
+            pressedOutside = false;
+          }
+        });
+        modalBackdrop.addEventListener('pointerup', (e) => {
+          if (pressedOutside && e.target === modalBackdrop && isOutsideDialog(e, modalBackdrop)) {
+            modalBackdrop.close();
+          }
+          pressedOutside = false;
+        });
+      }
+    } else {
+      modalBackdrop.addEventListener('click', (e) => {
+        if (e.target === modalBackdrop) closeLeadModal();
+      });
+    }
   }
 
-  // Escape key closes modals
+  // Escape key closes legacy non-dialog modals & lightbox
   document.addEventListener('keydown', (e) => {
     if (e.key === 'Escape') {
-      closeLeadModal();
+      if (
+        modalBackdrop &&
+        !(typeof HTMLDialogElement !== 'undefined' && modalBackdrop instanceof HTMLDialogElement)
+      ) {
+        closeLeadModal();
+      }
       closeLightbox();
     }
   });
@@ -788,7 +878,7 @@ function initModalHandlers() {
     backBtn.addEventListener('click', () => setModalSlide(1));
   }
 
-  // Slide 2: 3-Pill Ownership Selector
+  // Slide 2: Optional Ownership Pills (if present)
   document.querySelectorAll('.ownership-pill').forEach((pill) => {
     pill.addEventListener('click', () => {
       selectOwnershipPill(pill.getAttribute('data-ownership'));
@@ -800,23 +890,37 @@ function initModalHandlers() {
   if (leadForm) {
     leadForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const name = document.getElementById('lead-name').value.trim();
-      const phone = document.getElementById('lead-phone').value.trim();
-      const email = document.getElementById('lead-email').value.trim();
+      if (!leadForm.checkValidity()) {
+        const firstInvalid = leadForm.querySelector(':invalid');
+        if (firstInvalid) firstInvalid.focus();
+        return;
+      }
+
+      const rawNameOrEmail = (document.getElementById('lead-name')?.value || '').trim();
+      const rawBusiness = (document.getElementById('lead-business')?.value || '').trim();
+      const phone = (document.getElementById('lead-phone')?.value || '').trim();
+      const explicitEmailField = (document.getElementById('lead-email')?.value || '').trim();
+
+      const extractedEmail = extractCleanEmail(explicitEmailField || rawNameOrEmail);
+      const cleanName = extractedEmail && rawNameOrEmail === extractedEmail ? '' : rawNameOrEmail.replace(extractedEmail, '').trim();
+      const looksLikeUrl = /\.[a-z]{2,}/i.test(rawBusiness) && !rawBusiness.includes(' ');
 
       const leadPayload = {
+        source: 'free-custom-mockup-request',
         industry: state.selectedIndustry || 'Home Services & Contracting (Remodel, Roof, Trades)',
-        name,
+        name: cleanName,
+        businessName: rawBusiness,
+        websiteOrGbp: looksLikeUrl ? rawBusiness : '',
         phone,
-        email,
-        ownershipPreference: state.selectedOwnership || '$297/mo 12-Month Rent-to-Own',
+        email: explicitEmailField || extractedEmail,
+        ownershipPreference: 'Free 24-Hr Custom Mock-Up Preview ($0 / No Card)',
         locationTag: state.locationTag || 'default',
         selectedDemo: state.selectedDemo || null,
         timestamp: new Date().toISOString()
       };
 
       // Log & persist lead payload
-      console.log('[Tiberius Smart Sites Lead Captured]', leadPayload);
+      console.log('[Tiberius Smart Sites Mock-Up Request Captured]', leadPayload);
       window.__TIBERIUS_LEADS__.push(leadPayload);
       try {
         localStorage.setItem('tiberius_latest_lead', JSON.stringify(leadPayload));
@@ -827,10 +931,11 @@ function initModalHandlers() {
       // Build URL parameters for Step 2 (watch.html)
       const watchParams = new URLSearchParams();
       watchParams.set('industry', leadPayload.industry);
-      watchParams.set('name', leadPayload.name);
-      watchParams.set('phone', leadPayload.phone);
-      watchParams.set('email', leadPayload.email);
-      watchParams.set('plan', leadPayload.ownershipPreference);
+      if (leadPayload.name) watchParams.set('name', leadPayload.name);
+      if (leadPayload.businessName) watchParams.set('business', leadPayload.businessName);
+      if (leadPayload.phone) watchParams.set('phone', leadPayload.phone);
+      if (leadPayload.email) watchParams.set('email', leadPayload.email);
+      watchParams.set('plan', '$297/mo 12-Month Rent-to-Own');
       if (leadPayload.locationTag && leadPayload.locationTag !== 'default' && leadPayload.locationTag !== 'national') {
         watchParams.set('loc', leadPayload.locationTag);
       }
@@ -841,22 +946,39 @@ function initModalHandlers() {
       const submitBtn = document.getElementById('modal-submit-btn');
       if (submitBtn) {
         submitBtn.disabled = true;
-        submitBtn.textContent = '⚡ Sending Live AI Text & Unlocking Video...';
+        submitBtn.textContent = '⚡ Generating Your Custom Mock-Up & Sending Demo...';
       }
 
-      // Fire webhook POST to /api/lead with keepalive before redirecting
+      // Fire POST to /api/lead and wait up to 5.5s so Resend mock-up email + Twilio SMS complete cleanly before redirect
+      let apiMockupUrl = '';
       try {
-        await Promise.race([
+        const resp = await Promise.race([
           fetch('/api/lead', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
             body: JSON.stringify(leadPayload),
             keepalive: true
           }),
-          new Promise((resolve) => setTimeout(resolve, 1800))
+          new Promise((resolve) => setTimeout(() => resolve(null), 5500))
         ]);
+        if (resp && typeof resp.json === 'function') {
+          const data = await resp.json().catch(() => null);
+          if (data && data.mockupUrl) {
+            apiMockupUrl = data.mockupUrl;
+            watchParams.set('mockup', data.mockupUrl);
+          }
+        }
       } catch (_err) {
         // Non-blocking fallback
+      }
+
+      if (!apiMockupUrl && leadPayload.businessName) {
+        const previewQs = new URLSearchParams();
+        previewQs.set('biz', leadPayload.businessName);
+        if (leadPayload.industry) previewQs.set('trade', leadPayload.industry);
+        if (leadPayload.phone) previewQs.set('phone', leadPayload.phone);
+        if (leadPayload.email) previewQs.set('email', leadPayload.email);
+        watchParams.set('mockup', `/smartsites/preview?${previewQs.toString()}`);
       }
 
       closeLeadModal();
@@ -909,13 +1031,22 @@ function initSmsSimulatorControls() {
         (data && data.smsPreview) ||
         `⚡ Tiberius 3-Second AI Text Demo (${industry}): Boom, delivered in under 3 seconds! Want us to make a custom mock-up site for your business to try out soon? Reply with your business name + what you do!`;
 
+      const step2Qs = new URLSearchParams();
+      step2Qs.set('phone', phone);
+      step2Qs.set('industry', industry);
+      if (state.locationTag && state.locationTag !== 'default' && state.locationTag !== 'national') {
+        step2Qs.set('loc', state.locationTag);
+      }
+      const step2Href = `/watch.html?${step2Qs.toString()}`;
+
       consoleBody.innerHTML += `
         <div class="console-line console-highlight">[2.1s] ✓ SMS DISPATCHED TO ${phone}: "${preview}"</div>
-        <div class="console-line">[READY] 📲 Check your phone &amp; reply with your business type to test the 2-way AI reply!</div>
+        <div class="console-line">[READY] 📲 Check your phone &amp; <a href="${step2Href}" style="color:#4ADE80;font-weight:800;text-decoration:underline;">tap here to view Step 2 &amp; claim your free custom mock-up →</a></div>
       `;
     } catch (_err) {
+      const fallbackHref = `/watch.html?phone=${encodeURIComponent(phone)}&industry=${encodeURIComponent(industry)}`;
       consoleBody.innerHTML += `
-        <div class="console-line console-highlight">[2.1s] ✓ SMS QUEUED FOR ${phone} • Check your mobile device!</div>
+        <div class="console-line console-highlight">[2.1s] ✓ SMS QUEUED FOR ${phone} • <a href="${fallbackHref}" style="color:#4ADE80;font-weight:800;text-decoration:underline;">Continue to Step 2 →</a></div>
       `;
     } finally {
       if (submitBtn) {
@@ -961,7 +1092,7 @@ function renderDemoShowcase(filterKey = 'all') {
                 src="${site.image}"
                 alt="${site.title} Full-Page Preview"
                 class="macbook-pan-img"
-                loading="eager"
+                loading="lazy"
               />
             </div>
           </div>
@@ -1010,7 +1141,7 @@ function renderDemoShowcase(filterKey = 'all') {
               class="demo-build-cta-btn js-build-like-this"
               data-demo-id="${site.id}"
             >
-              Build a Site Like This →
+              Get Free Mock-Up Like This →
             </button>
           </div>
         </div>
@@ -1198,23 +1329,27 @@ const VSL_CAPTIONS = [
   { start: 323.9, end: 329.1, html: '<span class="vsl-cap-gold">Tiberius is the best</span>, and you’re going to see some serious move-the-needle results, no doubt about it.' },
   { start: 329.1, end: 333.8, html: 'When you combine <span class="vsl-cap-gold">functional websites</span> with superior AI lead capture,' },
   { start: 333.8, end: 338.4, html: 'relentless follow-up magic, <span class="vsl-cap-gold">automated 5-star reviews</span>, and <span class="vsl-cap-green">true ownership,</span>' },
-  { start: 338.4, end: 345.0, html: 'you stop chasing leads by hand and let your website <span class="vsl-cap-green">fill your calendar</span>, while you focus on what you do best.' },
-  { start: 345.0, end: 347.9, html: 'So here is all you need to do <span class="vsl-cap-gold">right now:</span>' },
-  { start: 347.9, end: 352.7, html: 'Look right below this video, where we already highlighted the option you picked on the last page.' },
-  { start: 352.7, end: 360.0, html: 'Choose whether you want to start on the <span class="vsl-cap-green">$297/mo Rent-to-Own plan</span>, or buy your site outright to <span class="vsl-cap-gold">save over $1,100.</span>' },
-  { start: 360.0, end: 363.0, html: 'And after that, just <span class="vsl-cap-green">click the button below</span> to lock in your build.' },
-  { start: 363.0, end: 367.5, html: 'Now, the second you complete that checkout, <span class="vsl-cap-gold">two things happen immediately:</span>' },
-  { start: 367.5, end: 374.7, html: 'First, you’ll go straight to a quick <span class="vsl-cap-green">2-minute onboarding page</span> where we grab your logo, service areas, and calendar preferences' },
-  { start: 374.7, end: 377.5, html: 'so you do not have to lift a finger on the tech side.' },
-  { start: 377.5, end: 381.8, html: 'Second, my team gets to work right away, and within the next <span class="vsl-cap-green">7 days,</span>' },
-  { start: 381.8, end: 386.3, html: 'we will hand you the keys to your brand-new <span class="vsl-cap-gold">functional website</span>, completely live,' },
-  { start: 386.3, end: 390.9, html: 'wired up to your phone, and backed by our full <span class="vsl-cap-green">30-Day Money-Back Guarantee.</span>' },
-  { start: 390.9, end: 396.4, html: 'So that’s it! Go ahead and <span class="vsl-cap-green">click your plan right below this video right now</span>, and let’s get your site built.' },
-  { start: 396.4, end: 399.65, html: 'Thank you, and I will see you on the other side!' },
-  { start: 399.65, end: 416.0, html: '👇 <span class="vsl-cap-gold">Ready to Own Your Custom Smart Site?</span> Select Your Plan Below (<span class="vsl-cap-green">$297/mo Rent-to-Own</span> or <span class="vsl-cap-green">$2,400 Buy Outright</span>)' },
-  { start: 416.0, end: 433.0, html: '⚡ <span class="vsl-cap-gold">Custom Built &amp; Live in 7 Days</span> • 3-Second AI Text Rescue + Photo Quote Calculator + 5-Star Review Engine' },
-  { start: 433.0, end: 450.0, html: '🛡️ <span class="vsl-cap-green">100% Risk-Free Investment:</span> Protected by Our 30-Day 100% Money-Back Guarantee • Zero Hostage Contracts' },
-  { start: 450.0, end: 470.0, html: '👇 <span class="vsl-cap-gold">Click Your Plan Below Right Now</span> to Lock In Your 7-Day Build Slot • Or <span class="vsl-cap-green">Text Us 24/7</span> With Any Questions!' }
+  { start: 338.4, end: 345.05, html: 'you stop chasing leads by hand and let your website <span class="vsl-cap-green">fill your calendar</span>, while you focus on what you do best.' },
+  { start: 345.05, end: 349.08, html: 'Now, before you pull out a <span class="vsl-cap-gold">credit card</span> or pick between those ownership plans,' },
+  { start: 349.08, end: 351.48, html: 'here is what we do <span class="vsl-cap-green">right now instead:</span>' },
+  { start: 351.48, end: 356.12, html: 'You get to <span class="vsl-cap-green">test-drive a custom Smart Site</span> built for your actual business first,' },
+  { start: 356.12, end: 359.34, html: 'for <span class="vsl-cap-green">$0</span>, with <span class="vsl-cap-gold">no credit card required.</span>' },
+  { start: 359.34, end: 362.74, html: 'Look, we only do this because <span class="vsl-cap-gold">we are so sure you will see results,</span>' },
+  { start: 362.74, end: 365.98, html: 'it is a <span class="vsl-cap-green">total no-brainer</span> that we <span class="vsl-cap-green">prove it to you first.</span>' },
+  { start: 365.98, end: 369.9, html: 'All you do is click the green <span class="vsl-cap-green">Free Custom Mock-Up</span> button right on this page,' },
+  { start: 369.9, end: 372.22, html: 'and enter your <span class="vsl-cap-gold">business name and cell number.</span>' },
+  { start: 372.22, end: 374.66, html: 'The second you do, <span class="vsl-cap-gold">two things happen:</span>' },
+  { start: 374.66, end: 380.66, html: 'First, our AI texts your phone in <span class="vsl-cap-green">3 seconds flat</span> so you can experience that speed firsthand.' },
+  { start: 380.66, end: 386.64, html: 'Second, within <span class="vsl-cap-gold">24 hours</span>, my team texts you a <span class="vsl-cap-green">working Smart Site preview</span> tailored to your shop,' },
+  { start: 386.64, end: 390.38, html: 'plus a <span class="vsl-cap-gold">clear breakdown</span> of the leads and reviews it captures for you.' },
+  { start: 390.38, end: 394.76, html: 'You <span class="vsl-cap-green">only pay later</span> on the <span class="vsl-cap-gold">$297 Rent-to-Own plan</span> or Day-1 buyout' },
+  { start: 394.76, end: 397.6, html: 'once you see your site and decide <span class="vsl-cap-green">you want to own it.</span>' },
+  { start: 397.6, end: 402.35, html: 'So go ahead and <span class="vsl-cap-green">click the green button below</span> to claim your <span class="vsl-cap-gold">free custom preview</span> right now!' },
+  { start: 402.35, end: 405.67, html: 'Thank you, and I will see you on the other side!' },
+  { start: 405.67, end: 423.0, html: '👇 <span class="vsl-cap-gold">Want to See Your Business Built First?</span> Tap the Green Button Below (<span class="vsl-cap-green">$0 • No Credit Card</span>)' },
+  { start: 423.0, end: 440.0, html: '⚡ <span class="vsl-cap-green">3-Second AI Text Demo Now</span> + Working Custom Preview &amp; 3-Benefit Breakdown in <span class="vsl-cap-gold">24 Hours</span>' },
+  { start: 440.0, end: 457.0, html: '🛡️ <span class="vsl-cap-green">Zero Upfront Risk:</span> Inspect Your Preview Free First • Only Pay Later (<span class="vsl-cap-gold">$297/mo Rent-to-Own</span>) If You Launch' },
+  { start: 457.0, end: 476.0, html: '👇 <span class="vsl-cap-green">Click the Green Free Custom Mock-Up Button Now</span> • Zero Card, Zero Obligation!' }
 ];
 
 const VSL_CHAPTER_BREAKPOINTS = [
@@ -1253,8 +1388,10 @@ function selectVslChapter(idx, { seekVideo = false } = {}) {
 
   if (videoEl && seekVideo) {
     const bp = VSL_CHAPTER_BREAKPOINTS[idx] || VSL_CHAPTER_BREAKPOINTS[0];
+    const coldStartOffset = parseFloat(videoEl.getAttribute('data-cold-start') || '0') || 0;
+    const seekTarget = idx === 0 && coldStartOffset > 0 ? coldStartOffset : bp.start;
     try {
-      videoEl.currentTime = bp.start;
+      videoEl.currentTime = seekTarget;
       videoEl.play().catch(() => {});
     } catch (_err) {
       // Ignore seek before metadata ready
@@ -1298,7 +1435,7 @@ function initStep2Controls() {
   const timecodeEl = document.getElementById('vsl-timecode-display');
   const statusPill = document.getElementById('vsl-playing-indicator');
 
-  const END_CTA_START_TIME = 399.65;
+  const END_CTA_START_TIME = 405.67;
   let lastCaptionHtml = '';
   let captionsEnabled = true;
 
@@ -1355,16 +1492,26 @@ function initStep2Controls() {
       const totalDur =
         videoEl && Number.isFinite(videoEl.duration) && videoEl.duration > 0
           ? videoEl.duration
-          : 468;
+          : 474;
       timecodeEl.textContent = `${formatVslTime(t)} / ${formatVslTime(totalDur)}`;
     }
   }
 
   if (videoEl) {
+    const coldStartSec = parseFloat(videoEl.getAttribute('data-cold-start') || '0') || 0;
+    let appliedColdStart = false;
     syncNativeTrackVisibility();
     videoEl.addEventListener('loadedmetadata', () => {
       syncNativeTrackVisibility();
-      updateVslCaptionForTime(videoEl.currentTime || 0);
+      if (coldStartSec > 0 && !appliedColdStart && (videoEl.currentTime || 0) < 1) {
+        appliedColdStart = true;
+        try {
+          videoEl.currentTime = coldStartSec;
+        } catch (_err) {
+          // Ignore seek error
+        }
+      }
+      updateVslCaptionForTime(videoEl.currentTime || coldStartSec || 0);
     });
     videoEl.addEventListener('timeupdate', () => {
       updateVslCaptionForTime(videoEl.currentTime || 0);
@@ -1386,15 +1533,16 @@ function initStep2Controls() {
     videoEl.addEventListener('ended', () => {
       state.vslPlaying = false;
       syncEndCtaOverlay(videoEl.duration || END_CTA_START_TIME, true);
-      if (statusPill) statusPill.textContent = '✓ WALKTHROUGH COMPLETE • SELECT YOUR PLAN BELOW';
+      if (statusPill) statusPill.textContent = '✓ WALKTHROUGH COMPLETE • CLAIM YOUR FREE PREVIEW BELOW';
     });
   }
 
   if (endCtaReplayBtn && videoEl) {
     endCtaReplayBtn.addEventListener('click', () => {
+      const coldStartSec = parseFloat(videoEl.getAttribute('data-cold-start') || '0') || 0;
       syncEndCtaOverlay(0, false);
       try {
-        videoEl.currentTime = 0;
+        videoEl.currentTime = coldStartSec;
         videoEl.play().catch(() => {});
       } catch (_err) {
         // Ignore seek errors
@@ -1404,7 +1552,15 @@ function initStep2Controls() {
 
   if (playOverlay && videoEl) {
     playOverlay.addEventListener('click', () => {
+      const coldStartSec = parseFloat(videoEl.getAttribute('data-cold-start') || '0') || 0;
       playOverlay.classList.add('is-hidden');
+      if (coldStartSec > 0 && (videoEl.currentTime || 0) < 1) {
+        try {
+          videoEl.currentTime = coldStartSec;
+        } catch (_err) {
+          // Ignore pre-metadata seek
+        }
+      }
       videoEl.muted = false;
       videoEl.play().catch(() => {});
     });
@@ -1957,12 +2113,48 @@ function initStripeCheckoutReturn() {
 
   const planLabel = PLAN_LABELS[planCode] || PLAN_LABELS.rent_to_own_297;
 
+  let savedLead = {};
+  try {
+    const raw = localStorage.getItem('tiberius_latest_lead');
+    if (raw) savedLead = JSON.parse(raw) || {};
+  } catch (_err) {
+    savedLead = {};
+  }
+
+  const rawEmailCombined = String(params.get('email') || savedLead.email || '').trim();
+  const cleanBuyerEmail = extractCleanEmail(rawEmailCombined);
+  const inferredBusinessFromEmail = rawEmailCombined
+    .replace(cleanBuyerEmail, '')
+    .replace(/^[\s\-–—•|/(),:]+|[\s\-–—•|/(),:]+$/g, '')
+    .replace(/^\((.*)\)$/, '$1')
+    .trim();
+  const resolvedBusinessName =
+    params.get('business') ||
+    savedLead.businessName ||
+    (inferredBusinessFromEmail.length >= 2 ? inferredBusinessFromEmail : '');
+  const resolvedOwnerName = params.get('name') || savedLead.name || '';
+  const resolvedPhone = params.get('phone') || savedLead.phone || '';
+  const resolvedIndustry = params.get('industry') || savedLead.industry || '';
+
+  const onbQs = new URLSearchParams();
+  onbQs.set('plan', planLabel);
+  if (resolvedBusinessName) onbQs.set('company', resolvedBusinessName);
+  if (resolvedOwnerName) onbQs.set('owner', resolvedOwnerName);
+  if (cleanBuyerEmail) onbQs.set('email', cleanBuyerEmail);
+  if (resolvedPhone) onbQs.set('phone', resolvedPhone);
+  if (resolvedIndustry) onbQs.set('industry', resolvedIndustry);
+
+  const onboardingBtn = document.getElementById('checkout-success-onboarding-btn');
+  if (onboardingBtn) {
+    onboardingBtn.href = `/smartsites/onboarding?${onbQs.toString()}`;
+  }
+
   if (titleEl) {
     titleEl.textContent = `Welcome to Tiberius Smart Sites™! Your ${planLabel} Is Confirmed.`;
   }
   if (descEl) {
     descEl.textContent =
-      'Your Stripe checkout is complete and your 7-day custom build slot is locked in, with zero phone calls needed. Click Auto-Scan Website to preload your business details right now, or message our 24/7 Live AI Text Agent below anytime.';
+      'Your Stripe checkout is complete and your 7-day custom build slot is locked in (we also emailed & texted your kickoff link). Click below to auto-scan your existing website and share your logo, services & booking preferences in 2 minutes!';
   }
   if (banner) {
     banner.hidden = false;
@@ -1970,7 +2162,7 @@ function initStripeCheckoutReturn() {
 
   unlockStep2View({ scrollIntoView: true });
 
-  // Fire Admin Sale Notification once per checkout return session
+  // Fire Sale Confirmation + Buyer Welcome Email/SMS once per checkout return session
   const dedupeKey = `tiberius_sale_notified_${planCode}`;
   let alreadyNotified = false;
   try {
@@ -1986,20 +2178,13 @@ function initStripeCheckoutReturn() {
       // Ignore
     }
 
-    let savedLead = {};
-    try {
-      const raw = localStorage.getItem('tiberius_latest_lead');
-      if (raw) savedLead = JSON.parse(raw) || {};
-    } catch (_err) {
-      savedLead = {};
-    }
-
     const salePayload = {
       ...savedLead,
-      name: params.get('name') || savedLead.name || '',
-      phone: params.get('phone') || savedLead.phone || '',
-      email: params.get('email') || savedLead.email || '',
-      businessName: params.get('business') || savedLead.businessName || '',
+      name: resolvedOwnerName,
+      phone: resolvedPhone,
+      email: cleanBuyerEmail || rawEmailCombined,
+      businessName: resolvedBusinessName,
+      industry: resolvedIndustry || savedLead.industry || '',
       source: 'stripe-checkout-completed',
       eventCategory: 'SALE',
       ownershipPreference: planLabel,
@@ -2221,6 +2406,138 @@ function initGuineaPigAndRunnerUpControls() {
   }
 }
 
+function initFormValidationSync() {
+  const linkError = (el, shown) => {
+    const errorId = el.dataset && el.dataset.error;
+    if (!errorId) return;
+    const ids = (el.getAttribute('aria-describedby') || '')
+      .split(/\s+/)
+      .filter((id) => id && id !== errorId);
+    if (shown) ids.push(errorId);
+    if (ids.length) el.setAttribute('aria-describedby', ids.join(' '));
+    else el.removeAttribute('aria-describedby');
+  };
+
+  let announcer = document.getElementById('form-live-announcer');
+  if (!announcer) {
+    announcer = document.createElement('div');
+    announcer.id = 'form-live-announcer';
+    announcer.setAttribute('aria-live', 'polite');
+    announcer.className = 'visually-hidden';
+    document.body.appendChild(announcer);
+  }
+
+  let announceTimer = null;
+  let announcedField = null;
+
+  const spokenText = (node) => {
+    const copy = node.cloneNode(true);
+    copy.querySelectorAll('[aria-hidden="true"]').forEach((n) => n.remove());
+    copy.querySelectorAll('[role="img"][aria-label]').forEach((n) => {
+      n.replaceWith(`${n.getAttribute('aria-label')}: `);
+    });
+    return (copy.textContent || '').replace(/\s+/g, ' ').trim();
+  };
+
+  const announceError = (el) => {
+    const error = el.dataset && el.dataset.error ? document.getElementById(el.dataset.error) : null;
+    if (!error) return;
+    const label = el.labels && el.labels[0] ? `${spokenText(el.labels[0])}: ` : '';
+    clearTimeout(announceTimer);
+    announcer.textContent = '';
+    announcedField = el;
+    announceTimer = setTimeout(() => {
+      announcer.textContent = label + spokenText(error);
+    }, 500);
+  };
+
+  const supportsUserInvalid =
+    typeof CSS !== 'undefined' &&
+    typeof CSS.supports === 'function' &&
+    CSS.supports('selector(:user-invalid)');
+
+  const dirtyFallback = new WeakMap();
+  const flagged = new WeakSet();
+  const announced = new WeakSet();
+
+  const isFieldUserInvalid = (el) => {
+    if (supportsUserInvalid) {
+      return el.matches(':user-invalid');
+    }
+    const st = dirtyFallback.get(el);
+    if (!st || !st.hasInteracted || !st.hasBlurred) return false;
+    const isValid = el.validity ? el.validity.valid : true;
+    el.classList.toggle('user-invalid-fallback', !isValid);
+    el.classList.toggle('user-valid-fallback', isValid);
+    return !isValid;
+  };
+
+  const syncAria = (el, shouldAnnounce = false) => {
+    if (!el || !el.matches || !el.matches('input, select, textarea')) return;
+    if (!el.dataset || !el.dataset.error) return;
+    const invalid = isFieldUserInvalid(el);
+    if (invalid) {
+      if (shouldAnnounce && !announced.has(el)) {
+        announceError(el);
+        announced.add(el);
+      }
+      el.setAttribute('aria-invalid', 'true');
+      linkError(el, true);
+      flagged.add(el);
+    } else if (flagged.has(el) || el.getAttribute('aria-invalid') !== 'true') {
+      el.setAttribute('aria-invalid', 'false');
+      linkError(el, false);
+      flagged.delete(el);
+      announced.delete(el);
+      if (announcedField === el) {
+        clearTimeout(announceTimer);
+        announcer.textContent = '';
+      }
+    }
+  };
+
+  document.querySelectorAll('[data-error]').forEach((el) => syncAria(el));
+
+  document.addEventListener(
+    'blur',
+    (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el && el.dataset && el.dataset.error) {
+        const st = dirtyFallback.get(el) || { hasInteracted: false, hasBlurred: false };
+        st.hasBlurred = true;
+        dirtyFallback.set(el, st);
+      }
+      syncAria(el, true);
+    },
+    true
+  );
+
+  document.addEventListener('input', (e) => {
+    const el = e.target;
+    if (!supportsUserInvalid && el && el.dataset && el.dataset.error) {
+      const st = dirtyFallback.get(el) || { hasInteracted: false, hasBlurred: false };
+      st.hasInteracted = true;
+      dirtyFallback.set(el, st);
+    }
+    if (el && el.hasAttribute && el.hasAttribute('aria-invalid')) {
+      syncAria(el, false);
+    }
+  });
+
+  document.addEventListener(
+    'invalid',
+    (e) => {
+      const el = e.target;
+      if (!supportsUserInvalid && el && el.dataset && el.dataset.error) {
+        dirtyFallback.set(el, { hasInteracted: true, hasBlurred: true });
+      }
+      if (el) announced.add(el);
+      syncAria(el, false);
+    },
+    true
+  );
+}
+
 /* ============================================================================
    BOOT
    ============================================================================ */
@@ -2228,6 +2545,7 @@ document.addEventListener('DOMContentLoaded', () => {
   initGeoDetection();
   initNavbarControls();
   initModalHandlers();
+  initFormValidationSync();
   initSmsSimulatorControls();
   initShowcaseControls();
   initStep2Controls();

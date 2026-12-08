@@ -1379,6 +1379,626 @@ async function dispatchAdminLeadAndSaleNotification({
   };
 }
 
+const recentBuyerCheckoutWelcomeMap = new Map();
+
+function getTargetLaunchDateLabel(daysOut = 7) {
+  const target = new Date(Date.now() + Number(daysOut || 7) * 86400000);
+  try {
+    return new Intl.DateTimeFormat('en-US', {
+      timeZone: 'America/Chicago',
+      weekday: 'long',
+      month: 'short',
+      day: 'numeric'
+    }).format(target);
+  } catch (_err) {
+    return target.toISOString().slice(0, 10);
+  }
+}
+
+function buildSmartSiteOnboardingUrl(lead = {}, baseUrl = 'https://www.tiberius.ai') {
+  const cleanBase = String(baseUrl || 'https://www.tiberius.ai').replace(/\/$/, '');
+  const qs = new URLSearchParams();
+
+  const company = String(lead.businessName || lead.companyName || '').trim();
+  const owner = String(lead.name || lead.ownerName || '').trim();
+  const rawEmail = String(lead.cleanEmail || lead.email || lead.workEmail || '').trim();
+  const emailMatch = rawEmail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const cleanEmail = emailMatch ? emailMatch[0] : '';
+  const phone = String(lead.phone || lead.mobilePhone || '').trim();
+  const industry = String(lead.industry || lead.primaryTrade || '').trim();
+  const plan = String(lead.planLabel || lead.ownershipPreference || '').trim();
+  const website = String(lead.websiteOrGbp || lead.websiteUrl || '').trim();
+
+  if (company) qs.set('company', company);
+  if (owner) qs.set('owner', owner);
+  if (cleanEmail) qs.set('email', cleanEmail);
+  if (phone) qs.set('phone', phone);
+  if (industry) qs.set('industry', industry);
+  if (plan) qs.set('plan', plan);
+  if (website && !website.includes('buy.stripe.com')) qs.set('website', website);
+
+  const queryStr = qs.toString();
+  return queryStr
+    ? `${cleanBase}/smartsites/onboarding?${queryStr}`
+    : `${cleanBase}/smartsites/onboarding`;
+}
+
+function formatSmartSiteBuyerPostCheckoutEmail({
+  lead = {},
+  baseUrl = 'https://www.tiberius.ai'
+} = {}) {
+  const cleanBase = String(baseUrl || 'https://www.tiberius.ai').replace(/\/$/, '');
+  const onboardingUrl = buildSmartSiteOnboardingUrl(lead, cleanBase);
+  const shortOnboardingUrl = `${cleanBase}/smartsites/onboarding`;
+  const launchDateLabel = getTargetLaunchDateLabel(7);
+  const ownerName = String(lead.name || lead.ownerName || '').trim();
+  const firstName = ownerName.split(/\s+/)[0] || 'there';
+  const businessName = String(lead.businessName || lead.companyName || '').trim();
+  const bizLabel = businessName || 'your business';
+  const planLabel = String(
+    lead.planLabel || lead.ownershipPreference || '12-Month Rent-to-Own ($297/mo)'
+  ).trim();
+  const amountPaid = String(lead.amountPaid || '').trim();
+
+  const escapeHtml = (str) =>
+    String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const subject = `Welcome to Tiberius Smart Sites™ — Complete Your 2-Minute Build Kickoff`;
+
+  const text = [
+    `Welcome to Tiberius Smart Sites™, ${firstName}!`,
+    ``,
+    `Your Stripe checkout (${planLabel}${amountPaid ? ` • ${amountPaid}` : ''}) is confirmed, and your 7-day custom Smart Site build slot for ${bizLabel} is officially locked in — protected for 30 full days by our 100% Money-Back Guarantee.`,
+    ``,
+    `================================================================`,
+    `STEP 1 RIGHT NOW (TAKES ~2 MINUTES — ZERO PASSWORDS NEEDED):`,
+    `Auto-Scan Your Website & Share Your Build Preferences:`,
+    `${onboardingUrl}`,
+    `================================================================`,
+    ``,
+    `WHAT HAPPENS NEXT (AND WHEN YOU RECEIVE YOUR LOGIN):`,
+    `1. Today (2 Minutes): Open the kickoff link above to auto-scan your existing website/Google profile and confirm your services, service area, and booking calendar preferences.`,
+    `2. Days 2–5 (Custom Build): Our Texas build team constructs your custom Smart Site, ballpark/photo quote calculator, dedicated 3-second missed-call AI text line, and 5-star Google review engine.`,
+    `3. Day 7 Preview + Client Login (${launchDateLabel}): Once your custom site and texting line are built, we text and email your private live preview link PLUS your Smart Site Conversation Room login credentials so you can review, request tweaks by text, and flip the switch!`,
+    ``,
+    `Have a logo, job photos, or a quick question? Simply reply to this email or text us 24/7.`,
+    ``,
+    `— The Tiberius Smart Sites™ Build Team`,
+    `Built in Texas for Local Businesses • ${cleanBase}/smartsites`
+  ].join('\n');
+
+  const html = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;padding:28px 24px;background:#0F172A;border:1px solid #1E293B;border-radius:16px;color:#F8FAFC;">
+    <div style="margin-bottom:18px;">
+      <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(34,197,94,0.18);border:1px solid #4ADE80;color:#86EFAC;font-family:monospace;font-size:11px;font-weight:800;letter-spacing:0.05em;">
+        ✓ STRIPE PAYMENT CONFIRMED • 7-DAY SMART SITE BUILD LOCKED IN
+      </span>
+      <h1 style="margin:14px 0 8px;font-size:24px;line-height:1.25;color:#FFFFFF;">
+        Welcome to Tiberius Smart Sites™, ${escapeHtml(firstName)}!
+      </h1>
+      <p style="margin:0;font-size:15px;line-height:1.6;color:#CBD5E1;">
+        Your <strong style="color:#FFFFFF;">${escapeHtml(planLabel)}</strong>${
+    amountPaid ? ` (${escapeHtml(amountPaid)})` : ''
+  } for <strong style="color:#FBBF24;">${escapeHtml(
+    bizLabel
+  )}</strong> is confirmed and protected by our <strong>30-Day 100% Money-Back Guarantee</strong>.
+      </p>
+    </div>
+
+    <div style="margin:22px 0;padding:20px;border-radius:14px;background:#1E293B;border:1px solid #334155;text-align:center;">
+      <div style="font-family:monospace;font-size:11px;font-weight:700;color:#FBBF24;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:8px;">
+        STEP 01 • TAKES ABOUT 2 MINUTES (NO PASSWORD OR TECH HOMEWORK)
+      </div>
+      <p style="margin:0 0 16px;font-size:14px;line-height:1.55;color:#E2E8F0;">
+        Auto-scan your existing website (if you have one) and confirm your top services, service area &amp; calendar preferences so our Texas build team can start right away:
+      </p>
+      <a href="${escapeHtml(
+        onboardingUrl
+      )}" style="display:inline-block;padding:14px 24px;border-radius:10px;background:#16A34A;color:#FFFFFF;font-size:15px;font-weight:800;text-decoration:none;">
+        🚀 Complete My 2-Minute Smart Site Kickoff →
+      </a>
+    </div>
+
+    <div style="margin:20px 0;padding:18px;border-radius:12px;background:rgba(15,23,42,0.7);border:1px solid #334155;">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:10px;">
+        Your 7-Day Launch &amp; Login Roadmap
+      </div>
+      <ol style="margin:0;padding-left:18px;font-size:13.5px;line-height:1.65;color:#CBD5E1;">
+        <li style="margin-bottom:6px;"><strong style="color:#FFFFFF;">Today (2 Minutes):</strong> Complete the quick kickoff form above so our system pulls your logo, services, and local service area.</li>
+        <li style="margin-bottom:6px;"><strong style="color:#FFFFFF;">Days 2–5 (Custom Build):</strong> Our Texas team builds your custom Smart Site, photo/ballpark quote calculator, 3-second missed-call text rescue, and 5-star Google review engine.</li>
+        <li><strong style="color:#FFFFFF;">Day 7 Launch &amp; Login (${escapeHtml(
+          launchDateLabel
+        )}):</strong> Once your site and dedicated texting line are built, we text &amp; email your <strong>private live preview link + Smart Site Conversation Room login credentials</strong> so you can review and go live.</li>
+      </ol>
+    </div>
+
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #1E293B;font-size:12.5px;line-height:1.55;color:#94A3B8;">
+      Want to send over job photos, a high-res logo, or ask a question? Just reply directly to this email or text us anytime — our team is here 24/7.
+    </p>
+  </div>`;
+
+  return {
+    subject,
+    onboardingUrl,
+    shortOnboardingUrl,
+    launchDateLabel,
+    text,
+    html
+  };
+}
+
+async function dispatchSmartSitePostCheckoutBuyerWelcome({
+  lead = {},
+  baseUrl = 'https://www.tiberius.ai',
+  sendSms = true,
+  sendEmail = true,
+  providerConfig = {},
+  simulateOnly = false
+} = {}) {
+  const rawEmail = String(lead.cleanEmail || lead.email || lead.workEmail || '').trim();
+  const emailMatch = rawEmail.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const buyerEmail = emailMatch ? emailMatch[0].toLowerCase() : '';
+  const rawPhone = String(lead.phone || lead.mobilePhone || '').trim();
+  const cleanPhoneDigits = rawPhone.replace(/\D/g, '');
+  const firstName = String(lead.name || lead.ownerName || 'there').trim().split(/\s+/)[0] || 'there';
+  const bizLabel = String(lead.businessName || lead.companyName || '').trim() || 'your business';
+  const planLabel = String(
+    lead.planLabel || lead.ownershipPreference || '12-Month Rent-to-Own ($297/mo)'
+  ).trim();
+
+  const formatted = formatSmartSiteBuyerPostCheckoutEmail({ lead, baseUrl });
+  const smsBody = `🎉 Welcome to Tiberius Smart Sites, ${firstName}! Your Stripe checkout (${planLabel}) for ${bizLabel} is confirmed & your 7-day custom build slot is locked in. Complete your 2-minute Build Kickoff at ${formatted.shortOnboardingUrl} (we also emailed your pre-filled link — reply here anytime!)`;
+
+  const dedupeIdentity = buyerEmail || cleanPhoneDigits;
+  const now = Date.now();
+  for (const [k, ts] of recentBuyerCheckoutWelcomeMap.entries()) {
+    if (now - ts > 90000) recentBuyerCheckoutWelcomeMap.delete(k);
+  }
+  if (dedupeIdentity && recentBuyerCheckoutWelcomeMap.has(dedupeIdentity)) {
+    return {
+      ok: true,
+      deduplicated: true,
+      onboardingUrl: formatted.onboardingUrl,
+      smsPreview: smsBody,
+      buyerSmsReceipt: { ok: true, deduplicated: true },
+      buyerEmailReceipt: { ok: true, deduplicated: true }
+    };
+  }
+  if (dedupeIdentity) {
+    recentBuyerCheckoutWelcomeMap.set(dedupeIdentity, now);
+  }
+
+  if (simulateOnly) {
+    return {
+      ok: true,
+      simulated: true,
+      onboardingUrl: formatted.onboardingUrl,
+      smsPreview: smsBody,
+      buyerSmsReceipt: { ok: true, simulated: true, toPhone: rawPhone, bodyText: smsBody },
+      buyerEmailReceipt: {
+        ok: true,
+        simulated: true,
+        to: buyerEmail,
+        subject: formatted.subject
+      }
+    };
+  }
+
+  const [smsRes, emailRes] = await Promise.allSettled([
+    sendSms && cleanPhoneDigits.length >= 10
+      ? sendMasterTwilioSmsToContractor({
+          toPhone: rawPhone,
+          bodyText: smsBody,
+          providerConfig
+        })
+      : Promise.resolve(null),
+    sendEmail && buyerEmail
+      ? dispatchViaResendEmail({
+          contractor: {
+            ownerName: 'Tiberius Smart Sites',
+            companyName: 'Tiberius AI',
+            workEmail: 'recon@send.tiberius.ai'
+          },
+          recipientEmail: buyerEmail,
+          recipientName:
+            lead.name || lead.ownerName || lead.businessName || lead.companyName || 'Smart Site Client',
+          subject: formatted.subject,
+          bodyText: formatted.text,
+          htmlBody: formatted.html,
+          token: 'smart-site-welcome',
+          threadId: lead.id || `sale-${now}`,
+          providerConfig: {
+            ...providerConfig,
+            resendFromEmail: 'recon@send.tiberius.ai'
+          }
+        })
+      : Promise.resolve(null)
+  ]);
+
+  return {
+    ok: true,
+    deduplicated: false,
+    onboardingUrl: formatted.onboardingUrl,
+    smsPreview: smsBody,
+    buyerSmsReceipt: smsRes.status === 'fulfilled' ? smsRes.value : null,
+    buyerEmailReceipt: emailRes.status === 'fulfilled' ? emailRes.value : null
+  };
+}
+
+async function dispatchSmartSiteKickoffConfirmation({
+  spec = {},
+  providerConfig = {},
+  simulateOnly = false
+} = {}) {
+  const ticketId = String(spec.ticketId || `SS-${Date.now().toString().slice(-6)}`);
+  const launchDateLabel = spec.launchDateLabel || getTargetLaunchDateLabel(7);
+  const ownerName = String(spec.name || spec.ownerName || '').trim();
+  const firstName = ownerName.split(/\s+/)[0] || 'there';
+  const businessName = String(spec.businessName || spec.companyName || 'Your Business').trim();
+  const buyerEmail = String(spec.cleanEmail || spec.email || '').trim().toLowerCase();
+  const rawPhone = String(spec.phone || spec.mobilePhone || '').trim();
+  const cleanPhoneDigits = rawPhone.replace(/\D/g, '');
+  const planLabel = String(spec.planLabel || '12-Month Rent-to-Own ($297/mo)').trim();
+  const serviceArea = String(spec.serviceArea || 'Local + 25-Mile Service Area').trim();
+  const topServices = String(spec.topServices || spec.industry || 'Custom Smart Site Services').trim();
+  const pricingMode = String(spec.pricingMode || 'Collect photos & scope first').trim();
+  const calendarPref = String(spec.calendarPreference || 'Text mobile phone to confirm estimates').trim();
+  const websiteOrGbp = String(spec.websiteOrGbp || 'Build from scratch').trim();
+
+  const escapeHtml = (str) =>
+    String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const subject = `✓ Build Kickoff Confirmed (${businessName}) — Preview & Login Ready By ${launchDateLabel}`;
+
+  const text = [
+    `Awesome, ${firstName} — our Texas build team has everything we need for ${businessName}!`,
+    ``,
+    `Build Ticket: #${ticketId}`,
+    `Confirmed Plan: ${planLabel}`,
+    `Target Day-7 Live Preview & Login Delivery: ${launchDateLabel}`,
+    ``,
+    `================================================================`,
+    `YOUR SUBMITTED 7-DAY SMART SITE BUILD BRIEF`,
+    `================================================================`,
+    `• Business Name: ${businessName}`,
+    `• Existing Website / GBP: ${websiteOrGbp}`,
+    `• Service Area: ${serviceArea}`,
+    `• Featured Services: ${topServices}`,
+    `• Quote Calculator Mode: ${pricingMode}${spec.pricingNotes ? ` (${spec.pricingNotes})` : ''}`,
+    `• Scheduling / Hours: ${calendarPref}`,
+    spec.brandNotes ? `• Logo / Brand Notes: ${spec.brandNotes}` : '',
+    ``,
+    `WHEN DO I RECEIVE MY LOGIN?`,
+    `Right now our engineers are building your custom Smart Site, photo/ballpark calculator, dedicated 3-second missed-call text line, and 3-Pane Conversation Room. By ${launchDateLabel}, we will text (${rawPhone || 'your mobile'}) and email (${buyerEmail}) your private live preview link PLUS your Smart Site Conversation Room login credentials!`,
+    ``,
+    `Want to send extra job photos or a logo file? Simply reply to this email or text us back anytime.`,
+    ``,
+    `— Tiberius Smart Sites™ Build Team`
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const html = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;padding:28px 24px;background:#0F172A;border:1px solid #1E293B;border-radius:16px;color:#F8FAFC;">
+    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(34,197,94,0.18);border:1px solid #4ADE80;color:#86EFAC;font-family:monospace;font-size:11px;font-weight:800;">
+      ✓ BUILD BRIEF RECEIVED • TICKET #${escapeHtml(ticketId)}
+    </span>
+    <h1 style="margin:14px 0 8px;font-size:23px;line-height:1.25;color:#FFFFFF;">
+      We’re Building ${escapeHtml(businessName)}’s Custom Smart Site!
+    </h1>
+    <p style="margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#CBD5E1;">
+      Thanks, ${escapeHtml(
+        firstName
+      )}! Our Texas build team has locked in your 2-minute kickoff brief under <strong style="color:#FFFFFF;">${escapeHtml(
+    planLabel
+  )}</strong>.
+    </p>
+
+    <div style="padding:16px 18px;border-radius:12px;background:#1E293B;border:1px solid #334155;margin-bottom:18px;font-size:13.5px;line-height:1.65;color:#E2E8F0;">
+      <div style="font-family:monospace;font-size:11px;font-weight:800;color:#FBBF24;margin-bottom:8px;">
+        🛠️ YOUR 7-DAY SMART SITE BUILD SUMMARY
+      </div>
+      <div><strong>Target Preview &amp; Login Date:</strong> <span style="color:#4ADE80;font-weight:700;">By ${escapeHtml(
+        launchDateLabel
+      )}</span></div>
+      <div><strong>Website / GBP Source:</strong> ${escapeHtml(websiteOrGbp)}</div>
+      <div><strong>Service Area:</strong> ${escapeHtml(serviceArea)}</div>
+      <div><strong>Priority Services:</strong> ${escapeHtml(topServices)}</div>
+      <div><strong>Calculator / Pricing Mode:</strong> ${escapeHtml(pricingMode)}${
+    spec.pricingNotes ? ` (${escapeHtml(spec.pricingNotes)})` : ''
+  }</div>
+      <div><strong>Booking &amp; Hours:</strong> ${escapeHtml(calendarPref)}</div>
+      ${
+        spec.brandNotes
+          ? `<div><strong>Logo &amp; Brand Notes:</strong> ${escapeHtml(spec.brandNotes)}</div>`
+          : ''
+      }
+    </div>
+
+    <div style="padding:16px 18px;border-radius:12px;background:rgba(22,163,74,0.12);border:1px solid rgba(74,222,128,0.35);font-size:13.5px;line-height:1.6;color:#E2E8F0;">
+      <strong style="color:#86EFAC;display:block;margin-bottom:4px;">🔐 When Do I Receive My Client Login?</strong>
+      There is nothing you need to log into while we build your site over Days 2–5. As soon as your custom Smart Site, dedicated texting line, and 3-Pane Lead &amp; Review Conversation Room are ready (by <strong>${escapeHtml(
+        launchDateLabel
+      )}</strong>), we will text <strong>${escapeHtml(
+    rawPhone || 'your phone'
+  )}</strong> and email you your private preview link <strong>plus your first-time Smart Site login credentials</strong>.
+    </div>
+
+    <p style="margin:18px 0 0;padding-top:14px;border-top:1px solid #1E293B;font-size:12.5px;line-height:1.55;color:#94A3B8;">
+      Want to send job photos, your logo file, or extra notes? Just reply directly to this email or text us anytime!
+    </p>
+  </div>`;
+
+  const smsBody = `🛠️ Got it, ${firstName}! Your 7-day Smart Site build brief (#${ticketId}) for ${businessName} is with our Texas build team. Expect your private live site preview + Smart Site login credentials here by ${launchDateLabel}! Reply anytime to text over job photos, logos, or questions.`;
+
+  if (simulateOnly) {
+    return {
+      ok: true,
+      simulated: true,
+      ticketId,
+      launchDateLabel,
+      smsPreview: smsBody,
+      buyerSmsReceipt: { ok: true, simulated: true, toPhone: rawPhone, bodyText: smsBody },
+      buyerEmailReceipt: { ok: true, simulated: true, to: buyerEmail, subject }
+    };
+  }
+
+  const [smsRes, emailRes] = await Promise.allSettled([
+    cleanPhoneDigits.length >= 10
+      ? sendMasterTwilioSmsToContractor({
+          toPhone: rawPhone,
+          bodyText: smsBody,
+          providerConfig
+        })
+      : Promise.resolve(null),
+    buyerEmail
+      ? dispatchViaResendEmail({
+          contractor: {
+            ownerName: 'Tiberius Smart Sites Build Team',
+            companyName: 'Tiberius AI',
+            workEmail: 'recon@send.tiberius.ai'
+          },
+          recipientEmail: buyerEmail,
+          recipientName: ownerName || businessName,
+          subject,
+          bodyText: text,
+          htmlBody: html,
+          token: 'smart-site-kickoff',
+          threadId: ticketId,
+          providerConfig: {
+            ...providerConfig,
+            resendFromEmail: 'recon@send.tiberius.ai'
+          }
+        })
+      : Promise.resolve(null)
+  ]);
+
+  return {
+    ok: true,
+    ticketId,
+    launchDateLabel,
+    smsPreview: smsBody,
+    buyerSmsReceipt: smsRes.status === 'fulfilled' ? smsRes.value : null,
+    buyerEmailReceipt: emailRes.status === 'fulfilled' ? emailRes.value : null
+  };
+}
+
+function buildSmartSiteMockupPreviewUrl(lead = {}, baseUrl = 'https://www.tiberius.ai') {
+  const cleanBase = String(baseUrl || 'https://www.tiberius.ai').replace(/\/$/, '');
+  const qs = new URLSearchParams();
+  const biz = String(lead.businessName || lead.companyName || '').trim();
+  const city = String(lead.serviceArea || '').trim() ||
+    (lead.locationTag === 'nb' ? 'New Braunfels & Hill Country, TX' : lead.locationTag === 'tx' ? 'Texas' : 'New Braunfels & Local Area');
+  const trade = String(lead.industry || lead.primaryTrade || '').trim();
+  const phone = String(lead.phone || lead.mobilePhone || '').trim();
+  const email = String(lead.cleanEmail || lead.email || '').trim();
+  const svcs = String(lead.topServices || '').trim();
+
+  if (biz) qs.set('biz', biz);
+  if (city) qs.set('city', city);
+  if (trade) qs.set('trade', trade);
+  if (phone) qs.set('phone', phone);
+  if (email) qs.set('email', email);
+  if (svcs) qs.set('svcs', svcs);
+
+  const q = qs.toString();
+  return q ? `${cleanBase}/smartsites/preview?${q}` : `${cleanBase}/smartsites/preview`;
+}
+
+async function dispatchSmartSiteCustomMockupEmail({
+  lead = {},
+  mockupUrl = '',
+  leakReport = null,
+  baseUrl = 'https://www.tiberius.ai',
+  providerConfig = {},
+  simulateOnly = false
+} = {}) {
+  const cleanBase = String(baseUrl || 'https://www.tiberius.ai').replace(/\/$/, '');
+  const candidateRaw = [lead.cleanEmail, lead.email, lead.name].filter(Boolean).join(' ');
+  const emailMatch = candidateRaw.match(/[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.[a-zA-Z]{2,}/);
+  const prospectEmail = emailMatch ? emailMatch[0].toLowerCase() : '';
+  if (!prospectEmail) {
+    return { ok: false, skipped: true, reason: 'NO_PROSPECT_EMAIL' };
+  }
+
+  const resolvedMockupUrl = mockupUrl || buildSmartSiteMockupPreviewUrl(lead, cleanBase);
+  const rawName = String(lead.name || '').replace(prospectEmail, '').trim();
+  const firstName = rawName ? rawName.split(/\s+/)[0] : '';
+  const bizLabel = String(lead.businessName || lead.companyName || '').trim() || 'Your Business';
+  const greeting = firstName ? `Howdy ${firstName},` : `Howdy,`;
+  const watchUrl = `${cleanBase}/watch.html?business=${encodeURIComponent(bizLabel)}&email=${encodeURIComponent(prospectEmail)}#pricing`;
+  const isBfcmActive = Date.now() <= Date.parse('2026-11-30T23:59:59-06:00');
+
+  const leaks =
+    leakReport && Array.isArray(leakReport.leaks) && leakReport.leaks.length >= 3
+      ? leakReport.leaks
+      : [
+          {
+            title: 'Leak #1 — Mobile Quote & Ballpark Friction',
+            finding: `Standard brochure websites force mobile buyers into a slow contact form with zero ballpark guidance—sending 65%+ back to Google.`,
+            smartSiteFix: 'Your preview includes an interactive 30-second project ballpark estimator above the fold.'
+          },
+          {
+            title: 'Leak #2 — Missed-Call & After-Hours Voicemail Loss',
+            finding: `When you are on a job site or with a customer, missed callers hang up on voicemail and call the next competitor down the road.`,
+            smartSiteFix: 'Your preview includes a live 3-second AI Missed-Call & Chat Concierge you can test right now.'
+          },
+          {
+            title: 'Leak #3 — Google Map Pack 5-Star Review Velocity',
+            finding: `Happy customers forget to leave Google reviews unless texted a 1-tap review link right after the job wraps.`,
+            smartSiteFix: 'Automated 1-tap SMS Google review requests & verified 5-star showcases built in.'
+          }
+        ];
+
+  const escapeHtml = (str) =>
+    String(str || '')
+      .replace(/&/g, '&amp;')
+      .replace(/</g, '&lt;')
+      .replace(/>/g, '&gt;')
+      .replace(/"/g, '&quot;');
+
+  const subject = `🖥️ Your Custom AI Smart Site Mock-Up for ${bizLabel} Is Ready ($0 Preview)`;
+
+  const bfcmTextBlock = isBfcmActive
+    ? `\n🔥 BLACK FRIDAY – CYBER MONDAY BONUS RESERVED:\nIf you love your preview and decide to launch on your domain ($0 Setup • $297/mo 12-Month Rent-to-Own), you also get 1 FULL YEAR of your own Tiberius AI Agent included FREE (ends Monday, Nov 30 at 11:59 PM CT).\n`
+    : '';
+
+  const text = [
+    `${greeting}`,
+    ``,
+    `Your interactive AI Smart Site mock-up + 3-point lead-leak breakdown for ${bizLabel} is live and ready to test ($0 cost, no credit card):`,
+    ``,
+    `👉 OPEN YOUR WORKING MOCK-UP PREVIEW:`,
+    `${resolvedMockupUrl}`,
+    ``,
+    `3 REVENUE LEAKS THIS PREVIEW PLUGS FOR ${bizLabel.toUpperCase()}:`,
+    `1. ${leaks[0].title}: ${leaks[0].finding}`,
+    `   -> Fix: ${leaks[0].smartSiteFix}`,
+    `2. ${leaks[1].title}: ${leaks[1].finding}`,
+    `   -> Fix: ${leaks[1].smartSiteFix}`,
+    `3. ${leaks[2].title}: ${leaks[2].finding}`,
+    `   -> Fix: ${leaks[2].smartSiteFix}`,
+    bfcmTextBlock,
+    `Want a custom tweak, different colors, or ready to put this live on your domain in 7 days?`,
+    `Watch the 5-minute walkthrough & ownership options here: ${watchUrl}`,
+    `Or simply reply directly to this email anytime!`,
+    ``,
+    `— Tiberius Smart Sites™ Build Team`,
+    `Built in New Braunfels, Texas • ${cleanBase}/smartsites`
+  ]
+    .filter(Boolean)
+    .join('\n');
+
+  const bfcmHtmlBlock = isBfcmActive
+    ? `
+    <div style="margin:18px 0;padding:14px 16px;border-radius:12px;background:rgba(245,158,11,0.14);border:1px solid #F59E0B;color:#FEF3C7;font-size:13.5px;line-height:1.55;">
+      <strong style="color:#FBBF24;display:block;margin-bottom:3px;">🔥 Black Friday Bonus Reserved Through Cyber Monday:</strong>
+      Love how your preview works? Launch on your domain for <strong>$0 Setup &amp; $297/mo Rent-to-Own</strong> (you own 100% of your site in 12 months) and get <strong>1 Full Year of Your Own Tiberius AI Agent Included FREE</strong>.
+    </div>`
+    : '';
+
+  const leakCardsHtml = leaks
+    .slice(0, 3)
+    .map(
+      (lk, i) => `
+      <div style="padding:13px 15px;border-radius:10px;background:#0F172A;border:1px solid #334155;margin-bottom:10px;">
+        <div style="font-family:monospace;font-size:11px;font-weight:800;color:#FBBF24;margin-bottom:3px;">LEAK 0${i + 1} • ${escapeHtml(
+        lk.title
+      )}</div>
+        <div style="font-size:13px;color:#CBD5E1;line-height:1.5;margin-bottom:6px;">${escapeHtml(lk.finding)}</div>
+        <div style="font-size:12.5px;color:#4ADE80;font-weight:700;">✓ ${escapeHtml(lk.smartSiteFix)}</div>
+      </div>`
+    )
+    .join('');
+
+  const html = `
+  <div style="font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',Roboto,sans-serif;max-width:640px;margin:0 auto;padding:28px 24px;background:#0B1120;border:1px solid #1E293B;border-radius:16px;color:#F8FAFC;">
+    <span style="display:inline-block;padding:5px 12px;border-radius:999px;background:rgba(34,197,94,0.18);border:1px solid #4ADE80;color:#86EFAC;font-family:monospace;font-size:11px;font-weight:800;">
+      ⚡ INTERACTIVE PREVIEW READY • $0 COST &amp; NO CARD REQUIRED
+    </span>
+    <h1 style="margin:14px 0 8px;font-size:23px;line-height:1.25;color:#FFFFFF;">
+      Your Custom AI Smart Site Preview for <span style="color:#FBBF24;">${escapeHtml(bizLabel)}</span> Is Live!
+    </h1>
+    <p style="margin:0 0 18px;font-size:14.5px;line-height:1.6;color:#CBD5E1;">
+      ${escapeHtml(greeting)} Tap below to open your working Smart Site preview—test the interactive ballpark estimator and ask your 24/7 AI concierge a sample customer question right on screen:
+    </p>
+
+    <div style="margin:20px 0;padding:20px;border-radius:14px;background:#162033;border:1px solid #F59E0B;text-align:center;">
+      <div style="font-family:monospace;font-size:11px;font-weight:700;color:#FDE68A;text-transform:uppercase;letter-spacing:0.06em;margin-bottom:10px;">
+        WORKING INTERACTIVE BUILD • DESKTOP &amp; MOBILE READY
+      </div>
+      <a href="${escapeHtml(
+        resolvedMockupUrl
+      )}" style="display:inline-block;padding:15px 26px;border-radius:10px;background:#16A34A;color:#FFFFFF;font-size:15.5px;font-weight:800;text-decoration:none;">
+        🖥️ Open ${escapeHtml(bizLabel)}’s Smart Site Mock-Up →
+      </a>
+    </div>
+
+    <div style="margin:20px 0;">
+      <div style="font-size:12px;font-weight:800;text-transform:uppercase;letter-spacing:0.06em;color:#94A3B8;margin-bottom:10px;">
+        3 Revenue Leaks Plugged Inside Your Preview
+      </div>
+      ${leakCardsHtml}
+    </div>
+
+    ${bfcmHtmlBlock}
+
+    <div style="margin-top:18px;text-align:center;">
+      <a href="${escapeHtml(
+        watchUrl
+      )}" style="display:inline-block;padding:12px 20px;border-radius:9px;background:#F59E0B;color:#090D16;font-size:14px;font-weight:800;text-decoration:none;">
+        ▶ Watch 5-Min Walkthrough &amp; Launch Options →
+      </a>
+    </div>
+
+    <p style="margin:20px 0 0;padding-top:14px;border-top:1px solid #1E293B;font-size:12.5px;line-height:1.55;color:#94A3B8;">
+      Want us to swap in specific photos, colors, or services on your preview? Just reply directly to this email anytime!
+    </p>
+  </div>`;
+
+  if (simulateOnly) {
+    return {
+      ok: true,
+      simulated: true,
+      to: prospectEmail,
+      subject,
+      mockupUrl: resolvedMockupUrl
+    };
+  }
+
+  const receipt = await dispatchViaResendEmail({
+    contractor: {
+      ownerName: 'Tiberius Smart Sites',
+      companyName: 'Tiberius AI',
+      workEmail: 'recon@send.tiberius.ai'
+    },
+    recipientEmail: prospectEmail,
+    recipientName: firstName || bizLabel,
+    subject,
+    bodyText: text,
+    htmlBody: html,
+    token: 'smart-site-mockup',
+    threadId: lead.id || `mockup-${Date.now()}`,
+    providerConfig: {
+      ...providerConfig,
+      resendFromEmail: 'recon@send.tiberius.ai'
+    }
+  });
+
+  return {
+    ...receipt,
+    mockupUrl: resolvedMockupUrl
+  };
+}
+
 module.exports = {
   INBOUND_REPLY_DOMAIN,
   DEFAULT_TEST_OWNER_EMAIL,
@@ -1400,5 +2020,12 @@ module.exports = {
   dispatchPreTripManifestEmail,
   dispatchPreTripAdminSms,
   formatAdminLeadAndSaleNotification,
-  dispatchAdminLeadAndSaleNotification
+  dispatchAdminLeadAndSaleNotification,
+  buildSmartSiteOnboardingUrl,
+  formatSmartSiteBuyerPostCheckoutEmail,
+  dispatchSmartSitePostCheckoutBuyerWelcome,
+  getTargetLaunchDateLabel,
+  dispatchSmartSiteKickoffConfirmation,
+  buildSmartSiteMockupPreviewUrl,
+  dispatchSmartSiteCustomMockupEmail
 };
